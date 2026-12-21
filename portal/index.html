@@ -54,8 +54,8 @@ nav a.on .ic{background:#064d3b;color:#fff}
  nav a{padding:5px;justify-content:center;position:relative}nav a .ct{position:absolute;top:0;right:0;height:18px;min-width:18px;font-size:10px;padding:0 4px}
  .side-new{width:48px;min-height:44px}.who{flex-direction:column;padding:6px;gap:6px}main{padding:18px 14px 50px}footer{padding:0 14px 30px}}
 #login{display:none;min-height:100vh;place-items:center;padding:20px;position:relative;overflow:hidden;background:#03241c}
-#login::before{content:"";position:absolute;inset:-48px;background:url("login-bg.jpg") center/cover no-repeat;filter:blur(18px) saturate(1.18) brightness(.78);transform:scale(1.08);z-index:0}
-#login::after{content:"";position:absolute;inset:0;background:radial-gradient(720px 420px at 12% 10%,rgba(63,178,141,.28),transparent 62%),radial-gradient(640px 400px at 90% 88%,rgba(3,132,198,.22),transparent 64%),linear-gradient(160deg,rgba(3,28,22,.38),rgba(2,16,13,.58));z-index:1}
+#login::before{content:"";position:absolute;inset:-20px;background:url("login-bg.jpg") center/cover no-repeat;filter:blur(5px) saturate(1.05) brightness(.92);transform:scale(1.03);z-index:0}
+#login::after{content:"";position:absolute;inset:0;background:radial-gradient(720px 420px at 12% 10%,rgba(63,178,141,.16),transparent 62%),radial-gradient(640px 400px at 90% 88%,rgba(3,132,198,.12),transparent 64%),linear-gradient(160deg,rgba(3,28,22,.18),rgba(2,16,13,.32));z-index:1}
 body.locked #login{display:grid}
 .lbox{background:var(--card);border-radius:18px;padding:28px;width:min(400px,100%);display:grid;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .lbox .logo{border:1px solid var(--line)}.lbox h2{text-align:center;font-size:26px}
@@ -339,7 +339,7 @@ aside{background:
  linear-gradient(180deg,#0a6a50 0%,#064d3b 48%,#03281f 100%)}
 .topbar{border-radius:18px;background:light-dark(rgba(255,255,255,.82),rgba(16,33,28,.82))}
 .tb-theme{min-width:42px;padding:0 12px}
-.login-shell{position:relative;z-index:2;display:grid;grid-template-columns:minmax(280px,1.05fr) minmax(300px,.95fr);width:min(940px,100%);border-radius:30px;overflow:hidden;box-shadow:0 34px 90px rgba(0,0,0,.42),0 0 0 1px rgba(255,255,255,.22);background:light-dark(rgba(255,255,255,.78),rgba(10,24,20,.72));backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2)}
+.login-shell{position:relative;z-index:2;display:grid;grid-template-columns:minmax(280px,1.05fr) minmax(300px,.95fr);width:min(940px,100%);border-radius:30px;overflow:hidden;box-shadow:0 34px 90px rgba(0,0,0,.42),0 0 0 1px rgba(255,255,255,.28);background:light-dark(rgba(255,255,255,.92),rgba(10,24,20,.88));backdrop-filter:blur(8px) saturate(1.1);-webkit-backdrop-filter:blur(8px) saturate(1.1)}
 .login-brand{padding:44px 38px;color:#fff;background:linear-gradient(160deg,rgba(11,106,80,.72),rgba(4,53,40,.58));display:flex;flex-direction:column;justify-content:center;gap:14px;border-right:1px solid rgba(255,255,255,.12)}
 .login-brand .lb-kicker{margin:0;font-size:12px;letter-spacing:.16em;text-transform:uppercase;opacity:.8;font-weight:800}
 .login-brand h1{margin:0;font-size:36px;line-height:1.05;letter-spacing:-.03em;text-shadow:0 8px 24px rgba(0,0,0,.28)}
@@ -365,7 +365,7 @@ aside{background:
 section[data-v]{scroll-margin-top:88px}
 .card,.job,.rcard{background:linear-gradient(180deg,var(--card),light-dark(#fbfdfc,#12241e))}
 @media(max-width:860px){.login-shell{grid-template-columns:1fr}.login-brand{padding:28px 24px;border-right:0;border-bottom:1px solid rgba(255,255,255,.12)}.login-brand h1{font-size:28px}.login-brand ul{display:none}.lbox{padding:28px 22px 26px}}
-@media(max-width:520px){#login{padding:16px}#login::before{filter:blur(14px) saturate(1.12) brightness(.74)}.login-shell{border-radius:24px}}
+@media(max-width:520px){#login{padding:16px}#login::before{filter:blur(4px) saturate(1.05) brightness(.9)}.login-shell{border-radius:24px}}
 @media(max-width:700px){
  .topbar{flex-wrap:wrap;align-items:flex-start;gap:10px}
  .topbar .tb-t{flex:1 1 100%}
@@ -394,8 +394,8 @@ section[data-v]{scroll-margin-top:88px}
 @media(max-width:700px){
  body.rider .app{grid-template-columns:1fr}
  body.rider aside{display:none}
- body.rider #rider-bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:8;background:linear-gradient(180deg,#0a6a50,#043528);padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:6px;box-shadow:0 -8px 24px rgba(4,40,30,.25)}
- body.rider #rider-bar a,body.rider #rider-bar button{min-height:52px;border:0;border-radius:14px;background:rgba(255,255,255,.1);color:#fff;font-weight:800;font-size:12px;display:grid;place-items:center;text-decoration:none;position:relative}
+ body.rider #rider-bar{display:flex;overflow-x:auto;position:fixed;left:0;right:0;bottom:0;z-index:8;background:linear-gradient(180deg,#0a6a50,#043528);padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:6px;box-shadow:0 -8px 24px rgba(4,40,30,.25)}
+ body.rider #rider-bar a,body.rider #rider-bar button{flex:1 0 68px;min-height:52px;border:0;border-radius:14px;background:rgba(255,255,255,.1);color:#fff;font-weight:800;font-size:11px;display:grid;place-items:center;text-decoration:none;position:relative;padding:4px}
  body.rider #rider-bar a.on,body.rider #rider-bar button:active{background:#fff;color:#064d3b}
  body.rider #rider-bar b{position:absolute;top:4px;right:8px;min-width:18px;height:18px;border-radius:99px;background:#f3b54a;color:#3a2600;font-size:11px;display:grid;place-items:center;padding:0 5px}
  body.rider #rider-bar b:empty{display:none}
@@ -426,9 +426,9 @@ section[data-v]{scroll-margin-top:88px}
     <h6 class="nr">Main</h6>
     <a href="#jobs" data-v="jobs" data-r="rider" title="My jobs"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="7" width="13" height="10" rx="1"/><path d="M14 10h4l3 3v4h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><span class="lb">My jobs</span><span class="ct" id="ct-j"></span></a>
     <a href="#overview" data-v="overview" data-r="owner csr" title="Overview"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span><span class="lb">Overview</span></a>
-    <a href="#orders" data-v="orders" data-r="owner csr" title="Orders"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></span><span class="lb">Orders</span><span class="ct" id="ct-o"></span></a>
+    <a href="#orders" data-v="orders" data-r="owner csr rider" title="Orders"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></span><span class="lb">Orders</span><span class="ct" id="ct-o"></span></a>
     <a href="#invoices" data-v="invoices" data-r="owner csr rider" title="Invoices"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span><span class="lb">Invoices</span></a>
-    <a href="#customers" data-v="customers" data-r="owner csr" title="Customers"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-5.5"/></svg></span><span class="lb">Customers</span></a>
+    <a href="#customers" data-v="customers" data-r="owner csr rider" title="Customers"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-5.5"/></svg></span><span class="lb">Customers</span></a>
     <a href="#feedback" data-v="feedback" data-r="owner csr" title="Feedback calls"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.5-1.1a2 2 0 0 1 2.1-.4c.8.3 1.7.5 2.6.6A2 2 0 0 1 22 16.9z"/></svg></span><span class="lb">Feedback calls</span><span class="ct" id="ct-f"></span></a>
     <a href="#repeat" data-v="repeat" data-r="owner csr" title="Repeat customers"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></span><span class="lb">Repeat customers</span></a>
     <a href="#claims" data-v="claims" data-r="owner csr" title="Claims"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17v.5"/></svg></span><span class="lb">Claims</span><span class="ct" id="ct-k"></span></a>
@@ -671,7 +671,7 @@ section[data-v]{scroll-margin-top:88px}
 <section data-v="staff">
   <div class="bar"><div class="grow"><h2>Logins and staff</h2><p class="sub">Create a username and password for each CSR. Only you can add, change or remove logins.</p></div><button class="btn p" data-act="new-login">+ New login</button><a class="btn" href="api.php?a=backup" download>Download backup</a><label class="btn" style="cursor:pointer">Restore backup<input type="file" id="wk-restore" accept=".json,application/json" hidden></label></div>
   <div class="card scroll"><table class="stack"><thead><tr><th>Name</th><th>Username</th><th>Access</th><th>Status</th><th>Last sign-in</th><th class="n">Orders entered</th></tr></thead><tbody id="s-body"></tbody></table></div>
-  <div class="card"><h3>How access works</h3><p class="note">Super admin logins see everything: vendor rates, profit, expenses, the activity log and this page. CSR logins use our customer prices, book orders, add DC charges, make and send receipts and invoices, assign riders, see the riders page, and keep a separate feedback-call list for every customer, but not vendor rates, expenses or profit. Rider logins use our customer prices, see their pickups and deliveries, add DC charges, and make and send receipts and invoices. The server checks every request, so CSR and rider logins cannot open expenses, bank, finance or vendor data even by changing the page. Super admin sees these billing actions in the activity log.</p></div>
+  <div class="card"><h3>How access works</h3><p class="note">Super admin, CSR and rider logins all see the same orders, invoices and customers. Super admin logins also see vendor rates, profit, expenses, the activity log and this page. CSR logins use our customer prices, book orders, add DC charges, make and send receipts and invoices, assign riders, see the riders page, and keep a separate feedback-call list for every customer, but not vendor rates, expenses or profit. Rider logins use our customer prices, see every order, invoice and customer, add DC charges, and make and send receipts and invoices. The Jobs page still highlights the pickups and deliveries assigned to that rider. The server checks every request, so CSR and rider logins cannot open expenses, bank, finance or vendor data even by changing the page. Super admin sees these billing actions in the activity log.</p></div>
 </section>
 </main>
 <footer><div class="ft"><div class="ft-c"><b>Workonic Services</b><span class="ft-tag">Your Garments, Our Care</span><span class="ft-hl">Helpline <a href="tel:+923111103035">+923 111 10 3035</a></span><span>Email <a href="mailto:info@workonicservices.com">info@workonicservices.com</a></span><span class="note"><span id="sync">Connecting…</span></span></div>
@@ -679,8 +679,10 @@ section[data-v]{scroll-margin-top:88px}
 <div class="ft-city"><span>We serve</span><a href="https://workonicservices.com/dry-cleaning-services-in-lahore/" target="_blank" rel="noopener">Lahore</a><a href="https://workonicservices.com/dry-cleaning-services-in-karachi/" target="_blank" rel="noopener">Karachi</a><a href="https://workonicservices.com/dry-cleaning-services-in-islamabad/" target="_blank" rel="noopener">Islamabad</a><a href="https://workonicservices.com/dry-cleaning-services-in-peshawar/" target="_blank" rel="noopener">Peshawar</a><a href="https://workonicservices.com/dry-cleaning-services-in-quetta/" target="_blank" rel="noopener">Quetta</a><a class="ft-web" href="https://workonicservices.com" target="_blank" rel="noopener">workonicservices.com ↗</a></div></div></footer>
 </div></div>
 <nav id="rider-bar" aria-label="Rider menu">
-  <a href="#jobs" data-v="jobs"><span>Jobs</span><b id="rb-j"></b></a>
+  <a href="#orders" data-v="orders"><span>Orders</span></a>
   <a href="#invoices" data-v="invoices"><span>Bills</span></a>
+  <a href="#customers" data-v="customers"><span>Customers</span></a>
+  <a href="#jobs" data-v="jobs"><span>Jobs</span><b id="rb-j"></b></a>
   <a href="#prices" data-v="prices"><span>Prices</span></a>
   <button type="button" data-act="new-order"><span>New</span></button>
   <button type="button" id="rb-out"><span>Out</span></button>
@@ -940,7 +942,7 @@ function rRepeat(){const r=range($('#r-per').value||'month'),q=$('#rp-q').value.
   cs=[...cs].sort(f==='top'?(a,b)=>b.spent-a.spent:(a,b)=>b.n-a.n||b.spent-a.spent);
   $('#rp-body').innerHTML=cs.length?cs.map(c=>`<tr class="click" data-c="${esc(c.id)}"><td><b>${esc(c.name)}</b></td><td>${esc(c.phone)}</td><td class="n"><span class="tag k">${c.n}</span></td><td class="n">${esc(rs(c.spent))}</td><td class="n">${esc(rs(c.spent/c.n))}</td><td>${esc(nice(c.first))}</td><td>${esc(nice(c.last))}</td><td class="n">${c.gap?Math.round(c.gap)+' days':'same day'}</td><td>${c.next?esc(nice(c.next))+(c.next<=today?' <span class="tag r">Due now</span>':''):'–'}</td></tr>`).join(''):emptyRow(9,rep.length?'No repeat customers match.':'No repeat customers yet. When you book an order with a phone number that already has an order, that customer appears here.');}
 function rInvoices(){const q=$('#iv-q').value.trim().toLowerCase(),st=$('#iv-st').value,r=range($('#iv-per').value||'month');
-  let os=D.orders.filter(o=>!o.cancel&&inR(o.date||'',r)&&(S.role!=='rider'||o.rider===S.lid||o.by===S.lid));if(st==='due')os=os.filter(o=>o.dueN>0);if(st==='paid')os=os.filter(o=>o.dueN===0);
+  let os=D.orders.filter(o=>!o.cancel&&inR(o.date||'',r));if(st==='due')os=os.filter(o=>o.dueN>0);if(st==='paid')os=os.filter(o=>o.dueN===0);
   if(q){const qd=digits(q);os=os.filter(o=>('w-'+o.no+' inv-'+o.no+' '+cName(o)).toLowerCase().includes(q)||(qd&&digits(cPhone(o)).includes(qd)))}
   os.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||num(b.no)-num(a.no));
   $('#iv-body').innerHTML=os.length?os.slice(0,500).map(o=>`<tr><td><b>INV-${esc(o.no)}</b><br><span class="note">Order W-${esc(o.no)}</span></td><td>${esc(nice(o.date))}</td><td>${esc(cName(o))}</td><td>${esc(cPhone(o))}</td><td class="n">${esc(rs(o.total))}</td><td class="n">${o.dueN?`<span class="tag r">${esc(rs(o.dueN))}</span>`:'<span class="tag k">Paid</span>'}</td><td><button type="button" class="btn sm g" data-inv="${esc(o.id)}">Open invoice</button></td></tr>`).join(''):emptyRow(7,S.o.size?'No orders match. Try "All time" in the period box.':'No orders yet. Book an order and its invoice appears here.');}
@@ -1015,7 +1017,7 @@ function receipt(o){const c=orderCalc(o);const L=['*Workonic Services: order rec
   L.push('*Total: '+rs(c.total)+'*','Paid: '+rs(Math.min(num(o.paid),c.total))+(o.pay&&o.pay!=='Not paid yet'?' ('+o.pay+')':''),'Balance due: '+rs(Math.max(0,c.total-num(o.paid))),'Status: '+(o.status||'Booked')+(o.ret&&o.status!=='Delivered'?' · return by '+nice(o.ret):''),'','Thank you for choosing Workonic Services.','Helpline: '+HELPLINE,'We serve: '+CITIES.map(c=>c[0]).join(', '),'workonicservices.com','Get our app: '+PLAY_URL);
   return L.join('\n')}
 const waLink=o=>{const n=waNum(o.phone||cPhone(o));return n?'https://wa.me/'+n+'?text='+encodeURIComponent(receipt(o)):''};
-const VIEWS={owner:['overview','finance','audit','profit','vendor','orders','invoices','customers','feedback','repeat','claims','riders','expenses','bank','reports','prices','activity','staff'],csr:['overview','orders','invoices','customers','feedback','repeat','claims','riders','reports','prices'],rider:['jobs','invoices','prices']};
+const VIEWS={owner:['overview','finance','audit','profit','vendor','orders','invoices','customers','feedback','repeat','claims','riders','expenses','bank','reports','prices','activity','staff'],csr:['overview','orders','invoices','customers','feedback','repeat','claims','riders','reports','prices'],rider:['orders','invoices','customers','jobs','prices']};
 const staffName=id=>{if(!id)return'Someone';const L=S.L.get(id);return L?(L.name||id):(String(id).startsWith('u_')?'Owner (before logins)':id)};
 const riders=()=>[...S.L.entries()].filter(([,L])=>L.role==='rider'&&L.active!==false);
 const riderOpts=sel=>'<option value="">No rider yet</option>'+riders().map(([id,L])=>`<option value="${esc(id)}"${id===sel?' selected':''}>${esc(L.name||id)}</option>`).join('')+(sel&&!riders().some(r=>r[0]===sel)?`<option value="${esc(sel)}" selected>${esc(staffName(sel))}</option>`:'');
@@ -1913,7 +1915,7 @@ function loginDlg(id){const L=id?S.L.get(id):null;
   open(L?'Login: '+id:'New login',`<div class="grid">
     <label>Name<input id="f-nm" required value="${esc(L?L.name:'')}"></label>
     <label>Username<input id="f-un" autocapitalize="none" ${L?'disabled':''} required value="${esc(id||'')}"></label>
-    <label>Access<select id="f-rl">${[['csr','CSR · books orders, sees riders'],['rider','Rider · own pickups and deliveries'],['owner','Super admin · full access']].map(([k,l])=>`<option value="${k}"${(L?L.role||'csr':'csr')===k?' selected':''}>${l}</option>`).join('')}</select></label>
+    <label>Access<select id="f-rl">${[['csr','CSR · books orders, sees riders'],['rider','Rider · same orders, invoices and customers'],['owner','Super admin · full access']].map(([k,l])=>`<option value="${k}"${(L?L.role||'csr':'csr')===k?' selected':''}>${l}</option>`).join('')}</select></label>
     <label>${L?'New password (leave empty to keep)':'Password'}<input id="f-pw" type="text" autocomplete="off" ${L?'':'required'}></label></div>
     ${L?`<label class="chk"><input type="checkbox" id="f-ac" ${L.active===false?'':'checked'}> Can sign in</label>`:''}
     <p class="note">Give the username and password to the staff member yourself. Passwords are stored scrambled, so nobody can read them back: if one is forgotten, set a new one here.</p>`,
