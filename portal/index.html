@@ -438,6 +438,7 @@ section[data-v]{scroll-margin-top:88px}
     <a href="#audit" data-v="audit" data-r="owner" title="Audit"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9z"/><path d="M15 5h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h3"/><path d="M9 13l2 2 4-4"/></svg></span><span class="lb">Audit</span></a>
     <a href="#profit" data-v="profit" data-r="owner" title="Profit"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span><span class="lb">Profit</span></a>
     <a href="#vendor" data-v="vendor" data-r="owner" title="Vendor rates"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1-5h16l1 5"/><path d="M4 9v11h16V9"/><path d="M3 9h18M9 20v-6h6v6"/></svg></span><span class="lb">Vendor rates</span></a>
+    <a href="#vinvoices" data-v="vinvoices" data-r="owner" title="Vendor invoices"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span><span class="lb">Vendor invoices</span></a>
     <a href="#expenses" data-v="expenses" data-r="owner" title="Expenses"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span><span class="lb">Expenses</span></a>
     <a href="#bank" data-v="bank" data-r="owner" title="Bank"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 21h18"/></svg></span><span class="lb">Bank</span></a>
     <a href="#reports" data-v="reports" data-r="owner csr" title="Reports"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 17v-4M12 17V8M16 17v-6"/></svg></span><span class="lb">Reports</span></a>
@@ -629,6 +630,13 @@ section[data-v]{scroll-margin-top:88px}
   <div class="card scroll"><table class="stack"><thead><tr><th>Section</th><th>Item</th><th class="n">Customer price</th><th class="n">Vendor rate now</th><th class="n">Your offer</th><th class="n">Vendor's Dec list</th><th class="n">Profit per piece</th><th class="n">Margin</th></tr></thead><tbody id="vd-body"></tbody></table>
   <p class="note">Type a new rate in "Vendor rate now" and press Save changes. Urgent orders use the rate +50%, as the vendor charges. Margin here is before pickup and delivery costs.</p></div>
 </section>
+<section data-v="vinvoices">
+  <div class="bar"><div class="grow"><h2>Vendor invoices</h2><p class="sub">Make the dry-cleaner bill from the saved vendor rates. Super admin can change a price on the invoice, then send it to the vendor. Riders and CSR cannot see or send vendor prices.</p></div></div>
+  <div class="card"><div class="grid"><label>Vendor name<input id="vi-name" placeholder="Dry cleaner name"></label><label>Vendor WhatsApp<input id="vi-phone" inputmode="tel" placeholder="03xx xxxxxxx"></label></div><div class="bar" style="margin:12px 0 0"><button type="button" class="btn p" id="vi-contact">Save vendor contact</button><span class="note" id="vi-contact-note">This number is used when you send a vendor invoice.</span></div></div>
+  <div class="bar"><input id="vi-q" type="search" placeholder="Search order no or customer" class="grow"><select id="vi-per"></select><select id="vi-st"><option value="">All orders</option><option value="open">No vendor invoice yet</option><option value="saved">Invoice saved</option><option value="sent">Sent to vendor</option></select></div>
+  <div class="kpis" id="vi-kpis"></div>
+  <div class="card scroll"><table class="stack"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Items</th><th class="n">Vendor amount</th><th>Status</th><th></th></tr></thead><tbody id="vi-body"></tbody></table></div>
+</section>
 <section data-v="bank">
   <div class="bar"><div class="grow"><h2>Bank</h2><p class="sub">Import your company bank statement. Money in is matched to customer orders, money out to expenses, and anything unclear is kept for you to review. Only super admin logins can open this page.</p></div>
     <button type="button" class="btn g" id="bk-auto" title="Match lines that need review to orders and expenses entered since the import">Find matches</button><button type="button" class="btn p" id="bk-imp">Import bank statement</button></div>
@@ -671,7 +679,7 @@ section[data-v]{scroll-margin-top:88px}
 <section data-v="staff">
   <div class="bar"><div class="grow"><h2>Logins and staff</h2><p class="sub">Create a username and password for each CSR. Only you can add, change or remove logins.</p></div><button class="btn p" data-act="new-login">+ New login</button><a class="btn" href="api.php?a=backup" download>Download backup</a><label class="btn" style="cursor:pointer">Restore backup<input type="file" id="wk-restore" accept=".json,application/json" hidden></label></div>
   <div class="card scroll"><table class="stack"><thead><tr><th>Name</th><th>Username</th><th>Access</th><th>Status</th><th>Last sign-in</th><th class="n">Orders entered</th></tr></thead><tbody id="s-body"></tbody></table></div>
-  <div class="card"><h3>How access works</h3><p class="note">Super admin, CSR and rider logins all see the same orders, invoices and customers. Super admin logins also see vendor rates, profit, expenses, the activity log and this page. CSR logins use our customer prices, book orders, add DC charges, make and send receipts and invoices, assign riders, see the riders page, and keep a separate feedback-call list for every customer, but not vendor rates, expenses or profit. Rider logins use our customer prices, see every order, invoice and customer, add DC charges, and make and send receipts and invoices. The Jobs page still highlights the pickups and deliveries assigned to that rider. The server checks every request, so CSR and rider logins cannot open expenses, bank, finance or vendor data even by changing the page. Super admin sees these billing actions in the activity log.</p></div>
+  <div class="card"><h3>How access works</h3><p class="note">Super admin, CSR and rider logins all see the same orders, invoices and customers. Super admin logins also see vendor rates, vendor invoices, profit, expenses, the activity log and this page. Vendor invoices start from the saved vendor rates. Only super admin can change those prices and send the vendor invoice to the vendor. CSR logins use our customer prices, book orders, add DC charges, make and send receipts and invoices, assign riders, see the riders page, and keep a separate feedback-call list for every customer, but not vendor rates, vendor invoices, expenses or profit. Rider logins use our customer prices, see every order, invoice and customer, add DC charges, and make and send receipts and invoices. Riders do not send vendor prices. The Jobs page still highlights the pickups and deliveries assigned to that rider. The server checks every request, so CSR and rider logins cannot open expenses, bank, finance or vendor data even by changing the page. Super admin sees these billing actions in the activity log.</p></div>
 </section>
 </main>
 <footer><div class="ft"><div class="ft-c"><b>Workonic Services</b><span class="ft-tag">Your Garments, Our Care</span><span class="ft-hl">Helpline <a href="tel:+923111103035">+923 111 10 3035</a></span><span>Email <a href="mailto:info@workonicservices.com">info@workonicservices.com</a></span><span class="note"><span id="sync">Connecting…</span></span></div>
@@ -755,7 +763,7 @@ const digits=p=>String(p||'').replace(/\D/g,'');
 const pkey=p=>digits(p).slice(-10);
 const pct=x=>isFinite(x)?Math.round(x*100)+'%':'–';
 
-const S={c:new Map(),o:new Map(),k:new Map(),f:new Map(),e:new Map(),owner:false,db:null,uid:null,user:null,names:{}};
+const S={c:new Map(),o:new Map(),k:new Map(),f:new Map(),e:new Map(),vInv:new Map(),vContact:null,owner:false,db:null,uid:null,user:null,names:{}};
 let view='overview',ovPer='month',ovGroup='day',rGroup='day';
 
 function range(p){const t=new Date();t.setHours(0,0,0,0);
@@ -812,6 +820,7 @@ function render(){derive();{const h=new Date().getHours();const n=(S.login&&S.lo
   if(view==='finance'&&S.owner)rFinance();
   if(view==='audit'&&S.owner)rAudit();
   if(view==='vendor'&&S.owner)rVendor();
+  if(view==='vinvoices'&&S.owner)rVendorInvoices();
   if(view==='jobs')rJobs();
   if(view==='riders')rRiders();
   if(view==='activity'&&S.owner)rActivity();
@@ -890,7 +899,7 @@ function rOrders(){const q=$('#o-q').value.trim().toLowerCase(),st=$('#o-st').va
   os.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||num(b.no)-num(a.no));
   const live=os.filter(o=>!o.cancel),rev=live.reduce((s,o)=>s+o.total,0),due=live.reduce((s,o)=>s+o.dueN,0);
   $('#o-kpis').innerHTML=kpi(live.length,'Orders shown')+kpi(rs(rev),'Amount','hi')+kpi(rs(rev-due),'Collected')+kpi(rs(due),'Due')+kpi(live.reduce((s,o)=>s+o.pieces,0),'Pieces');
-  $('#o-body').innerHTML=os.length?os.slice(0,500).map(o=>`<tr class="click" data-o="${esc(o.id)}"><td><b>W-${esc(o.no)}</b>${o.urgent?' <span class="tag r">Urgent</span>':''}</td><td>${esc(nice(o.date))}</td><td>${esc(cName(o))}${o.repeat?' <span class="tag">Repeat</span>':''}<br><span class="note">${esc(cPhone(o))}</span></td><td>${esc(itemsTxt(o))}</td><td class="n">${esc(rs(o.total))}</td><td class="n">${o.dueN?`<span class="tag a">${esc(rs(o.dueN))}</span>`:'–'}</td><td>${stTag(o.status)}${o.rider?'<br><span class="note">'+esc(staffName(o.rider))+'</span>':''}</td><td>${(w=>w?`<a class="wa sm" data-oid="${esc(o.id)}" data-bill="Sent receipt on WhatsApp" href="${esc(w)}" target="_blank" rel="noopener" title="Send receipt on WhatsApp">${WA_IC} Send</a>`:'')(waLink(o))} <button type="button" class="btn sm g" data-inv="${esc(o.id)}">Invoice</button></td></tr>`).join(''):emptyRow(8,S.o.size?'No orders match these filters.':'No orders yet. Press New order to book the first one.');}
+  $('#o-body').innerHTML=os.length?os.slice(0,500).map(o=>`<tr class="click" data-o="${esc(o.id)}"><td><b>W-${esc(o.no)}</b>${o.urgent?' <span class="tag r">Urgent</span>':''}</td><td>${esc(nice(o.date))}</td><td>${esc(cName(o))}${o.repeat?' <span class="tag">Repeat</span>':''}<br><span class="note">${esc(cPhone(o))}</span></td><td>${esc(itemsTxt(o))}</td><td class="n">${esc(rs(o.total))}</td><td class="n">${o.dueN?`<span class="tag a">${esc(rs(o.dueN))}</span>`:'–'}</td><td>${stTag(o.status)}${o.rider?'<br><span class="note">'+esc(staffName(o.rider))+'</span>':''}</td><td>${(w=>w?`<a class="wa sm" data-oid="${esc(o.id)}" data-bill="Sent receipt on WhatsApp" href="${esc(w)}" target="_blank" rel="noopener" title="Send receipt on WhatsApp">${WA_IC} Send</a>`:'')(waLink(o))} <button type="button" class="btn sm g" data-inv="${esc(o.id)}">Invoice</button>${S.owner?` <button type="button" class="btn sm" data-vinv="${esc(o.id)}">Vendor invoice</button>`:''}</td></tr>`).join(''):emptyRow(8,S.o.size?'No orders match these filters.':'No orders yet. Press New order to book the first one.');}
 
 function rCust(){const q=$('#c-q').value.trim().toLowerCase(),f=$('#c-f').value;const today=iso(new Date()),m30=iso(add(new Date(),-30));
   let cs=[...D.cust.values()];
@@ -1017,7 +1026,7 @@ function receipt(o){const c=orderCalc(o);const L=['*Workonic Services: order rec
   L.push('*Total: '+rs(c.total)+'*','Paid: '+rs(Math.min(num(o.paid),c.total))+(o.pay&&o.pay!=='Not paid yet'?' ('+o.pay+')':''),'Balance due: '+rs(Math.max(0,c.total-num(o.paid))),'Status: '+(o.status||'Booked')+(o.ret&&o.status!=='Delivered'?' · return by '+nice(o.ret):''),'','Thank you for choosing Workonic Services.','Helpline: '+HELPLINE,'We serve: '+CITIES.map(c=>c[0]).join(', '),'workonicservices.com','Get our app: '+PLAY_URL);
   return L.join('\n')}
 const waLink=o=>{const n=waNum(o.phone||cPhone(o));return n?'https://wa.me/'+n+'?text='+encodeURIComponent(receipt(o)):''};
-const VIEWS={owner:['overview','finance','audit','profit','vendor','orders','invoices','customers','feedback','repeat','claims','riders','expenses','bank','reports','prices','activity','staff'],csr:['overview','orders','invoices','customers','feedback','repeat','claims','riders','reports','prices'],rider:['orders','invoices','customers','jobs','prices']};
+const VIEWS={owner:['overview','finance','audit','profit','vendor','vinvoices','orders','invoices','customers','feedback','repeat','claims','riders','expenses','bank','reports','prices','activity','staff'],csr:['overview','orders','invoices','customers','feedback','repeat','claims','riders','reports','prices'],rider:['orders','invoices','customers','jobs','prices']};
 const staffName=id=>{if(!id)return'Someone';const L=S.L.get(id);return L?(L.name||id):(String(id).startsWith('u_')?'Owner (before logins)':id)};
 const riders=()=>[...S.L.entries()].filter(([,L])=>L.role==='rider'&&L.active!==false);
 const riderOpts=sel=>'<option value="">No rider yet</option>'+riders().map(([id,L])=>`<option value="${esc(id)}"${id===sel?' selected':''}>${esc(L.name||id)}</option>`).join('')+(sel&&!riders().some(r=>r[0]===sel)?`<option value="${esc(sel)}" selected>${esc(staffName(sel))}</option>`:'');
@@ -1109,6 +1118,7 @@ function rActivity(){const r=range($('#ac-per').value||'week'),who=$('#ac-who').
   for(const c of D.cust.values())if(c.at)ev.push({t:c.at,by:c.by,a:'Added customer',x:(c.name||'')+' · '+(c.phone||'')});
   for(const[id,f]of S.f){const c=D.cust.get(id)||{};const x=(c.name||id)+' · '+(c.phone||'');if(f.updated||f.at)ev.push({t:f.updated||f.at,by:f.by,a:f.done?'Feedback call done':'Feedback call date set',x:x+(f.date?' · '+nice(f.date):'')})}
   for(const e of ((S.vdoc&&S.vdoc.log)||[]))ev.push({...e,x:'Vendor rates'});
+  for(const inv of (S.vInv||new Map()).values())for(const e of inv.log||[])ev.push({...e,x:'Vendor invoice '+(inv.no||'')+(inv.orderNo?' · W-'+inv.orderNo:'')});
   ev=ev.filter(e=>inR(tday(e.t),r)&&(!who||e.by===who)).sort((a,b)=>b.t-a.t);
   const pay=ev.filter(e=>String(e.a).startsWith('Payment')).reduce((s,e)=>s+num(e.amt),0);
   $('#ac-kpis').innerHTML=kpi(ev.length,'Actions','hi')+kpi(ev.filter(e=>e.a==='Booked order').length,'Orders booked')+kpi(ev.filter(e=>String(e.a).startsWith('Picked up')).length,'Pickups')+kpi(ev.filter(e=>e.a==='Delivered').length,'Deliveries')+kpi(rs(pay),'Payments recorded')+kpi(new Set(ev.map(e=>e.by)).size,'People active');
@@ -1223,7 +1233,10 @@ function invoiceDlg(id){const o={...(S.o.get(id)||{})};if(!o.no)return;const c=D
 /* ---------- vendor rates and profit (super admin only) ---------- */
 const VKEY=n=>String(n||'').trim().toLowerCase();
 function vRate(name){const it=S.vmap.get(VKEY(name));return it&&it.rate!=null&&it.rate!==''?num(it.rate):null}
-function vCost(o){let c=0,miss=0;for(const i of(o.items||[])){const r=vRate(i.n);if(r==null)miss+=num(i.q);else c+=num(i.q)*r*(o.urgent?1.5:1)}return{c,miss}}
+function vCost(o){const inv=S.vInv&&o.id?S.vInv.get('inv-'+o.id):null;if(inv&&inv.total!=null)return{c:num(inv.total),miss:0};let c=0,miss=0;for(const i of(o.items||[])){const r=vRate(i.n);if(r==null)miss+=num(i.q);else c+=num(i.q)*r*(o.urgent?1.5:1)}return{c,miss}}
+function vendorDefaultLines(o){return(o.items||[]).map(i=>{const base=vRate(i.n);const rate=base==null?0:num(base)*(o.urgent?1.5:1);return{n:i.n,q:num(i.q),p:rate,def:rate}})}
+function vendorInvTotal(items){return(items||[]).reduce((s,i)=>s+num(i.q)*num(i.p),0)}
+function vendorInvId(orderId){return 'inv-'+orderId}
 function rProfit(){const r=range($('#pf-per').value||'month');const s=stats(r);
   const os=D.orders.filter(o=>!o.cancel&&inR(o.date||'',r)).map(o=>{const v=vCost(o);return{...o,vc:v.c,miss:v.miss}});
   const miss=os.filter(o=>o.miss).length;
@@ -1255,6 +1268,69 @@ async function vSave(fill){const items={...((S.vdoc&&S.vdoc.items)||{})};
 $('#vd-save').addEventListener('click',()=>vSave());
 $('#vd-offer').addEventListener('click',()=>vSave('offer'));
 $('#vd-dec').addEventListener('click',()=>vSave('dec'));
+function vendorContact(){return S.vContact||{}}
+function rVendorInvoices(){if(!S.owner)return;const c=vendorContact();const name=$('#vi-name'),phone=$('#vi-phone');
+  if(name&&document.activeElement!==name&&!name.dataset.dirty)name.value=c.name||'';
+  if(phone&&document.activeElement!==phone&&!phone.dataset.dirty)phone.value=c.phone||'';
+  const q=($('#vi-q').value||'').trim().toLowerCase(),st=$('#vi-st').value,r=range($('#vi-per').value||'month');
+  let os=D.orders.filter(o=>!o.cancel&&inR(o.date||'',r));
+  if(q)os=os.filter(o=>('w-'+o.no+' '+cName(o)).toLowerCase().includes(q));
+  os=os.filter(o=>{const inv=S.vInv.get(vendorInvId(o.id));if(st==='open')return !inv;if(st==='saved')return !!inv&&!inv.sentAt;if(st==='sent')return !!(inv&&inv.sentAt);return true});
+  os.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||num(b.no)-num(a.no));
+  const saved=os.filter(o=>S.vInv.has(vendorInvId(o.id)));
+  $('#vi-kpis').innerHTML=kpi(os.length,'Orders shown')+kpi(saved.length,'Vendor invoices saved','hi')+kpi(rs(os.reduce((s,o)=>s+vCost(o).c,0)),'Vendor amount')+kpi(os.filter(o=>vCost(o).miss).length,'Orders missing a vendor rate');
+  $('#vi-body').innerHTML=os.length?os.map(o=>{const inv=S.vInv.get(vendorInvId(o.id));const amt=inv?num(inv.total):vCost(o).c;return `<tr><td><b>W-${esc(o.no)}</b>${o.urgent?' <span class="tag r">Urgent</span>':''}</td><td>${esc(nice(o.date))}</td><td>${esc(cName(o))}</td><td>${esc(itemsTxt(o))}</td><td class="n">${esc(rs(amt))}${!inv&&vCost(o).miss?' <span class="tag a">rate missing</span>':''}</td><td>${inv?(inv.sentAt?'<span class="tag k">Sent</span>':'<span class="tag b">Saved</span>'):'<span class="tag a">Not made</span>'}</td><td><button type="button" class="btn sm g" data-vinv="${esc(o.id)}">${inv?'Open vendor invoice':'Make vendor invoice'}</button></td></tr>`}).join(''):emptyRow(7,'No orders in this period.');}
+async function saveVendorContact(){const name=$('#vi-name').value.trim(),phone=$('#vi-phone').value.trim();
+  try{await S.db.doc('vendor/contact').set({name,phone,updated:Date.now(),by:S.lid||''});$('#vi-name').dataset.dirty='';$('#vi-phone').dataset.dirty='';toast('Vendor contact saved.')}catch(err){toast('Could not save vendor contact ('+(err&&err.code||'error')+').')}}
+$('#vi-name').addEventListener('input',e=>{e.target.dataset.dirty='1'});
+$('#vi-phone').addEventListener('input',e=>{e.target.dataset.dirty='1'});
+$('#vi-contact').addEventListener('click',saveVendorContact);
+function drawVendorInvoice(inv,o){const items=inv.items||[],W=1000,rowH=44,H=620+items.length*rowH+(inv.note?36:0);const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;const x=cv.getContext('2d');x.scale(2,2);
+  const F=(w,s)=>`${w} ${s}px "Plus Jakarta Sans", Arial, sans-serif`;const G='#064d3b',B='#0384c6',INK='#14211d',MUT='#5b6b66',LINE='#dbe5ea';
+  const T=(t,X,Y,font,col,al='left')=>{x.font=font;x.fillStyle=col;x.textAlign=al;x.fillText(String(t),X,Y)};
+  const fit=(t,max,font)=>{x.font=font;t=String(t);if(x.measureText(t).width<=max)return t;while(t.length&&x.measureText(t+'…').width>max)t=t.slice(0,-1);return t+'…'};
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle=G;x.fillRect(0,0,W,150);x.fillStyle=B;x.fillRect(0,150,W,6);
+  x.fillStyle='#fff';x.beginPath();x.roundRect(40,24,96,96,16);x.fill();
+  if(LOGO_IMG.complete&&LOGO_IMG.naturalWidth){const r=Math.min(84/LOGO_IMG.naturalWidth,84/LOGO_IMG.naturalHeight);const w=LOGO_IMG.naturalWidth*r,h=LOGO_IMG.naturalHeight*r;x.drawImage(LOGO_IMG,88-w/2,72-h/2,w,h)}
+  T('Workonic Services',156,62,F(800,30),'#fff');T('Vendor invoice · dry cleaner bill',156,92,F(600,16),'#cfe6dd');T(HELPLINE+'  ·  workonicservices.com',156,118,F(500,14),'#cfe6dd');
+  T('VENDOR INVOICE',W-40,68,F(800,32),'#fff','right');T('No. '+inv.no,W-40,100,F(700,18),'#fff','right');T('Date: '+inv.date,W-40,126,F(500,15),'#cfe6dd','right');
+  let y=196;T('BILL TO VENDOR',40,y,F(700,13),MUT);T('ORDER',W/2+40,y,F(700,13),MUT);y+=28;
+  T(fit(inv.vendorName||'Vendor',W/2-80,F(800,22)),40,y,F(800,22),INK);T(inv.vendorPhone||'Add vendor WhatsApp',40,y+28,F(600,16),INK);
+  T('Order no.',W/2+40,y,F(500,15),MUT);T('W-'+o.no,W-40,y,F(700,15),INK,'right');
+  T('Order date',W/2+40,y+26,F(500,15),MUT);T(nice(o.date),W-40,y+26,F(700,15),INK,'right');
+  T('Customer',W/2+40,y+52,F(500,15),MUT);T(fit(cName(o),220,F(700,15)),W-40,y+52,F(700,15),INK,'right');
+  y=310;x.fillStyle='#eef6fb';x.fillRect(40,y,W-80,42);
+  T('#',56,y+27,F(700,14),G);T('Item',96,y+27,F(700,14),G);T('Qty',W-330,y+27,F(700,14),G,'right');T('Vendor rate',W-200,y+27,F(700,14),G,'right');T('Amount',W-56,y+27,F(700,14),G,'right');y+=42;
+  items.forEach((it,i)=>{if(i%2){x.fillStyle='#fafcfd';x.fillRect(40,y,W-80,rowH)}x.strokeStyle=LINE;x.beginPath();x.moveTo(40,y+rowH);x.lineTo(W-40,y+rowH);x.stroke();
+    T(i+1,56,y+28,F(500,15),MUT);T(fit(it.n,W-520,F(600,15)),96,y+28,F(600,15),INK);T(num(it.q),W-330,y+28,F(500,15),INK,'right');T(rs(it.p),W-200,y+28,F(500,15),INK,'right');T(rs(num(it.q)*num(it.p)),W-56,y+28,F(700,15),INK,'right');y+=rowH});
+  y+=28;x.fillStyle=G;x.beginPath();x.roundRect(W-420,y-8,380,52,10);x.fill();T('Vendor total',W-400,y+26,F(700,18),'#fff');T(rs(vendorInvTotal(items)),W-56,y+28,F(800,24),'#fff','right');y+=78;
+  if(o.urgent){T('Urgent order: default vendor rates include +50%.',40,y,F(500,15),MUT);y+=28}
+  if(inv.note){T(fit(inv.note,W-80,F(500,15)),40,y,F(500,15),INK);y+=32}
+  x.strokeStyle=LINE;x.beginPath();x.moveTo(40,y);x.lineTo(W-40,y);x.stroke();
+  T('Prepared by Workonic Services super admin. Vendor prices are not sent by riders.',40,y+32,F(600,14),G);
+  cv.H=H;cv.links=[];return cv}
+function vendorInvoiceDlg(id){if(!S.owner){toast('Only super admin can make or send vendor invoices.');return}const o=D.orders.find(x=>x.id===id)||S.o.get(id);if(!o||!o.no)return;
+  const saved=S.vInv.get(vendorInvId(id));const contact=vendorContact();
+  const inv={no:'VINV-'+o.no,date:nice(iso(new Date())),vendorName:(saved&&saved.vendorName)||contact.name||'',vendorPhone:(saved&&saved.vendorPhone)||contact.phone||'',note:(saved&&saved.note)||'',items:(saved&&saved.items&&saved.items.length?saved.items:vendorDefaultLines(o)).map(i=>({...i})),sentAt:saved&&saved.sentAt||0,log:(saved&&saved.log)||[]};
+  open('Vendor invoice for W-'+o.no,`<p class="note">Vendor rates are filled in by default${o.urgent?' , with urgent +50%':''}. Change a rate if this order is different, then save. Only super admin sends this invoice to the vendor.</p>
+    <div class="grid"><label>Vendor name<input id="vx-vn" value="${esc(inv.vendorName)}"></label><label>Vendor WhatsApp<input id="vx-vp" inputmode="tel" value="${esc(inv.vendorPhone)}"></label><label>Invoice date<input id="vx-dt" value="${esc(inv.date)}"></label><label>Note<input id="vx-nt" value="${esc(inv.note)}" placeholder="Optional note for the vendor"></label></div>
+    <div class="card scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Default rate</th><th class="n">Rate now</th><th class="n">Amount</th></tr></thead><tbody id="vx-lines"></tbody></table></div>
+    <div class="wabox" style="margin-top:12px"><button type="button" class="btn" id="vx-reset">Use vendor rates</button><button type="button" class="btn p" id="vx-save">Save vendor invoice</button><button type="button" class="btn g" id="vx-dl">Download image</button><button type="button" class="btn" id="vx-pdf">Download PDF</button><a class="btn wa" id="vx-wa" target="_blank" rel="noopener">${WA_IC} Send to vendor on WhatsApp</a></div>
+    <div class="iv-wrap" style="margin-top:12px"><img id="vx-img" alt="Vendor invoice preview" style="width:100%;border:1px solid var(--line);border-radius:10px;display:block;background:#fff"></div>`,null);
+  const lines=()=>{$('#vx-lines').innerHTML=inv.items.map((it,i)=>`<tr><td>${esc(it.n)}</td><td class="n"><input data-vx="q" data-i="${i}" type="number" min="0" inputmode="numeric" value="${esc(it.q)}" style="width:72px;text-align:end"></td><td class="n">${esc(rs(it.def))}</td><td class="n"><input data-vx="p" data-i="${i}" type="number" min="0" inputmode="numeric" value="${esc(it.p)}" style="width:96px;text-align:end"></td><td class="n vx-amt">${esc(rs(num(it.q)*num(it.p)))}</td></tr>`).join('')+`<tr><td colspan="4"><b>Vendor total</b></td><td class="n"><b id="vx-tot">${esc(rs(vendorInvTotal(inv.items)))}</b></td></tr>`};
+  let cv;const read=()=>{inv.vendorName=$('#vx-vn').value.trim();inv.vendorPhone=$('#vx-vp').value.trim();inv.date=$('#vx-dt').value.trim();inv.note=$('#vx-nt').value.trim()};
+  const draw=()=>{if(!$('#vx-img'))return;read();cv=drawVendorInvoice(inv,o);$('#vx-img').src=cv.toDataURL('image/png');const n=waNum(inv.vendorPhone);const a=$('#vx-wa');const msg=`Workonic Services vendor invoice ${inv.no} for order W-${o.no}. Vendor total ${rs(vendorInvTotal(inv.items))}. Please confirm.`;if(n){a.href='https://wa.me/'+n+'?text='+encodeURIComponent(msg);a.style.display=''}else{a.removeAttribute('href');a.style.display=''}};
+  const refresh=()=>{lines();draw()};
+  lines();
+  $('#dlg-b').addEventListener('input',e=>{const inp=e.target.closest('[data-vx]');if(inp){const it=inv.items[+inp.dataset.i];if(!it)return;it[inp.dataset.vx]=num(inp.value);const row=inp.closest('tr');if(row)row.querySelector('.vx-amt').textContent=rs(num(it.q)*num(it.p));const tot=$('#vx-tot');if(tot)tot.textContent=rs(vendorInvTotal(inv.items));draw();return}if(e.target.closest('#vx-vn,#vx-vp,#vx-dt,#vx-nt'))draw()});
+  $('#vx-reset').addEventListener('click',()=>{inv.items=vendorDefaultLines(o);refresh();toast('Vendor rates filled in again.')});
+  const persist=async(extra)=>{read();const doc={orderId:id,orderNo:o.no,no:inv.no,date:inv.date,vendorName:inv.vendorName,vendorPhone:inv.vendorPhone,note:inv.note,items:inv.items,total:vendorInvTotal(inv.items),urgent:!!o.urgent,sentAt:extra&&extra.sentAt||inv.sentAt||0,by:S.lid||'',at:saved&&saved.at||Date.now(),updated:Date.now(),log:[...(inv.log||[]),{t:Date.now(),by:S.lid||'',a:(extra&&extra.a)||'Saved vendor invoice',amt:vendorInvTotal(inv.items)}].slice(-40)};
+    try{await S.db.doc('vendor/'+vendorInvId(id)).set(doc);if(inv.vendorName||inv.vendorPhone)await S.db.doc('vendor/contact').set({name:inv.vendorName,phone:inv.vendorPhone,updated:Date.now(),by:S.lid||''});inv.log=doc.log;inv.sentAt=doc.sentAt;S.vInv.set(vendorInvId(id),doc);toast((extra&&extra.msg)||'Vendor invoice saved.');return true}catch(err){toast('Could not save vendor invoice ('+(err&&err.code||'error')+').');return false}};
+  $('#vx-save').addEventListener('click',()=>persist());
+  $('#vx-dl').addEventListener('click',async()=>{if(!await persist({a:'Downloaded vendor invoice',msg:'Vendor invoice saved. Image download started.'}))return;const dl=await claude.use('downloads').catch(()=>null);const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!dl){toast('Saving files is not available here.');return}try{await dl.save({filename:'Workonic-vendor-invoice-'+inv.no+'.png',data:blob})}catch(err){toast(err&&err.code==='declined'?'Download cancelled.':'Could not save the image.')}});
+  $('#vx-pdf').addEventListener('click',async()=>{if(!await persist({a:'Downloaded vendor invoice PDF',msg:'Vendor invoice saved. PDF download started.'}))return;const dl=await claude.use('downloads').catch(()=>null);if(!dl){toast('Saving files is not available here.');return}try{await dl.save({filename:'Workonic-vendor-invoice-'+inv.no+'.pdf',data:invPdf(cv)})}catch(err){toast(err&&err.code==='declined'?'Download cancelled.':'Could not save the PDF.')}});
+  $('#vx-wa').addEventListener('click',async e=>{if(!waNum($('#vx-vp').value)){e.preventDefault();toast('Add the vendor WhatsApp number first.');return}await persist({a:'Sent vendor invoice on WhatsApp',sentAt:Date.now(),msg:'Vendor invoice saved. WhatsApp is opening for the vendor.'})});
+  (document.fonts&&document.fonts.load?document.fonts.load('800 32px "Plus Jakarta Sans"').catch(()=>{}):Promise.resolve()).then(()=>LOGO_IMG.decode?LOGO_IMG.decode().catch(()=>{}):0).then(draw);}
 /* ---------- bank statements (super admin only) ---------- */
 S.b=new Map();S.brules={};
 const h36=(s,seed)=>{let h=seed>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)};
@@ -1842,6 +1918,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
   const fbb=e.target.closest('[data-fb]');if(fbb&&!e.target.closest('a,button[data-fb-done],button[data-fb-open]')){feedbackDlg(fbb.dataset.fb);return}
   const wa=e.target.closest('a.wa');if(wa){const oid=wa.dataset.oid||(wa.closest('[data-o]')||{}).dataset.o||(wa.closest('[data-id]')||{}).dataset.id;if(oid)noteAct(oid,wa.dataset.bill||'Sent receipt on WhatsApp');return}
   const ivb=e.target.closest('[data-inv]');if(ivb){invoiceDlg(ivb.dataset.inv);return}
+  const vib=e.target.closest('[data-vinv]');if(vib){e.preventDefault();e.stopPropagation();vendorInvoiceDlg(vib.dataset.vinv);return}
   const jb=e.target.closest('[data-job]');if(jb){jobAct(jb.dataset.job,jb.dataset.id);return}
   const fd=e.target.closest('.feed div[data-o]');if(fd){orderDlg(fd.dataset.o);return}
   const tr=e.target.closest('tr[data-o],tr[data-c],tr[data-k],tr[data-e],tr[data-l],tr[data-bk]');if(!tr)return;if(tr.dataset.bk){bankDlg(tr.dataset.bk);return}if(tr.dataset.l){loginDlg(tr.dataset.l);return}
@@ -1851,11 +1928,11 @@ seg($('#ov-period'),[["today","Today"],["week","Week"],["month","Month"],["year"
 seg($('#ov-group'),[["day","Day"],["week","Week"],["month","Month"]],ovGroup,k=>ovGroup=k);
 seg($('#pf-group'),[["day","Day"],["week","Week"],["month","Month"]],'day',k=>pfGroup=k);
 seg($('#r-group'),[["day","Daily"],["week","Weekly"],["month","Monthly"]],rGroup,k=>rGroup=k);
-for(const s of['#o-per','#e-per','#r-per','#rd-per','#ac-per','#iv-per','#pf-per','#fn-per','#au-per','#bk-per'])$(s).innerHTML=PERIODS.map(([k,l])=>`<option value="${k}"${k==='month'?' selected':''}>${l}</option>`).join('');
+for(const s of['#o-per','#e-per','#r-per','#rd-per','#ac-per','#iv-per','#vi-per','#pf-per','#fn-per','#au-per','#bk-per'])$(s).innerHTML=PERIODS.map(([k,l])=>`<option value="${k}"${k==='month'?' selected':''}>${l}</option>`).join('');
 $('#o-st').innerHTML+=STATUSES.map(s=>`<option>${s}</option>`).join('');
 $('#e-cat').innerHTML+=EXP_CATS.map(s=>`<option>${esc(s)}</option>`).join('');
 $('#dl-items').innerHTML=PRICES.map(p=>`<option value="${esc(p[1])}">Rs ${p[2]}</option>`).join('');
-for(const s of['#bk-per','#bk-from','#bk-to','#bk-q','#bk-f','#au-per','#au-cf','#au-of','#fn-per','#pf-per','#iv-q','#iv-per','#iv-st','#rd-per','#ac-per','#ac-who','#rp-q','#rp-f','#r-per','#o-q','#o-st','#o-per','#o-pay','#c-q','#c-f','#fb-q','#fb-f','#k-q','#k-st','#e-per','#e-cat','#e-q'])$(s).addEventListener('input',render);
+for(const s of['#bk-per','#bk-from','#bk-to','#bk-q','#bk-f','#au-per','#au-cf','#au-of','#fn-per','#pf-per','#iv-q','#iv-per','#iv-st','#vi-q','#vi-per','#vi-st','#rd-per','#ac-per','#ac-who','#rp-q','#rp-f','#r-per','#o-q','#o-st','#o-per','#o-pay','#c-q','#c-f','#fb-q','#fb-f','#k-q','#k-st','#e-per','#e-cat','#e-q'])$(s).addEventListener('input',render);
 $('#p-q').addEventListener('input',rPrices);$('#rd-per').value='today';$('#iv-per').value='all';$('#ac-per').value='week';
 $('#r-copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastCSV);toast('Copied. Paste it into Excel or Google Sheets.')}catch{toast('Copy was blocked by the browser.')}});
 const THEME_KEY='wk-theme';
@@ -1890,7 +1967,7 @@ $('#lform').addEventListener('submit',async e=>{e.preventDefault();const u=$('#l
   catch(x){err(x.code==='wrong'?'Wrong username or password.':x.code==='wait'?'Too many tries. Wait '+(x.wait||60)+' seconds.':x.code==='unavailable'?'Cannot reach the server. Check your internet.':'Could not sign in ('+x.code+').')}
   finally{$('#l-b').disabled=false;$('#l-pw').value=''}});
 function signOut(msg,server=true){if(server)WK.req('logout',{}).catch(()=>{});WK.reset();loginsReady=false;S.L=new Map();S.role='';ses.set(null);S.login=null;S.lid='';S.owner=false;for(const u of unsubs)try{u()}catch{}unsubs=[];
-  for(const k of['c','o','k','f','e','si'])S[k]=new Map();document.body.classList.remove('owner','rider');mode='login';showLogin(msg);}
+  for(const k of['c','o','k','f','e','si'])S[k]=new Map();S.vInv=new Map();S.vContact=null;document.body.classList.remove('owner','rider');mode='login';showLogin(msg);}
 $('#logout').addEventListener('click',()=>signOut());
 $('#rb-out').addEventListener('click',()=>signOut());
 document.addEventListener('change',async e=>{if(e.target.id!=='wk-restore')return;const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -1898,6 +1975,7 @@ document.addEventListener('change',async e=>{if(e.target.id!=='wk-restore')retur
 function confirmRestore(j){const d=j&&(j.data||j);if(!d||typeof d!=='object'){toast('Not a backup file.');return false}const n=Object.values(d).reduce((a,x)=>a+Object.keys(x||{}).length,0);return window.confirm('Restore '+n+' records from this file? Records with the same id are replaced; others are kept.')}
 function enter(L){S.login=L;S.lid=L.id;S.owner=S.claudeOwner&&L.role==='owner';S.role=S.owner?'owner':L.role==='rider'?'rider':'csr';
   document.body.classList.remove('locked');document.body.classList.toggle('owner',S.owner);document.body.classList.toggle('rider',S.role==='rider');
+  if(!S.owner){const vb=$('#vi-body');if(vb)vb.innerHTML='';const vk=$('#vi-kpis');if(vk)vk.innerHTML='';}
   for(const a of document.querySelectorAll('nav a[data-r]'))a.style.display=a.dataset.r.split(' ').includes(S.role)?'':'none';
   $('#who-n').textContent=L.name||L.id;$('#who-av').textContent=(L.name||L.id||'?').trim().charAt(0).toUpperCase();
   $('#role').textContent=S.owner?'Super admin · full access':L.role==='owner'?'Owner login, but this claude.ai account is not the owner’s: CSR access':S.role==='rider'?'Rider':'CSR';
@@ -1937,6 +2015,7 @@ function subscribe(){const db=S.db;const cols=S.role==='rider'?[['customers','c'
   if(S.owner)unsubs.push(db.doc('finance/bankrules').onSnapshot(sn=>{S.brules=(sn.exists&&sn.data().map)||{};},()=>{}));
   if(S.owner)unsubs.push(db.doc('finance/setup').onSnapshot(sn=>{S.fin=sn.exists?sn.data():null;sched()},()=>{}));
   if(S.owner)unsubs.push(db.doc('vendor/rates').onSnapshot(sn=>{S.vdoc=sn.exists?sn.data():null;S.vmap=new Map(Object.entries((S.vdoc&&S.vdoc.items)||{}).map(([k,v])=>[VKEY(k),v]));sched()},()=>{}));
+  if(S.owner)unsubs.push(db.collection('vendor').onSnapshot(snap=>{S.vInv=new Map();S.vContact=null;for(const d of snap.docs){if(d.id==='contact')S.vContact=d.data();else if(String(d.id).startsWith('inv-'))S.vInv.set(d.id,d.data())}sched()},()=>{}));
   for(const[col,key]of cols){let first=true;
     unsubs.push(db.collection(col).onSnapshot(snap=>{S[key]=new Map(snap.docs.map(d=>[d.id,d.data()]));
       if(key==='e'&&!snap.metadata.fromCache&&!S.eReady){S.eReady=true;setTimeout(syncRec,0)}
