@@ -631,11 +631,12 @@ section[data-v]{scroll-margin-top:88px}
   <p class="note">Type a new rate in "Vendor rate now" and press Save changes. Urgent orders use the rate +50%, as the vendor charges. Margin here is before pickup and delivery costs.</p></div>
 </section>
 <section data-v="vinvoices">
-  <div class="bar"><div class="grow"><h2>Vendor invoices</h2><p class="sub">Make the dry-cleaner bill from the saved vendor rates. Super admin can change a price on the invoice, then send it to the vendor. Riders and CSR cannot see or send vendor prices.</p></div></div>
-  <div class="card"><div class="grid"><label>Vendor name<input id="vi-name" placeholder="Dry cleaner name"></label><label>Vendor WhatsApp<input id="vi-phone" inputmode="tel" placeholder="03xx xxxxxxx"></label></div><div class="bar" style="margin:12px 0 0"><button type="button" class="btn p" id="vi-contact">Save vendor contact</button><span class="note" id="vi-contact-note">This number is used when you send a vendor invoice.</span></div></div>
-  <div class="bar"><input id="vi-q" type="search" placeholder="Search order no or customer" class="grow"><select id="vi-per"></select><select id="vi-st"><option value="">All orders</option><option value="open">No vendor invoice yet</option><option value="saved">Invoice saved</option><option value="sent">Sent to vendor</option></select></div>
+  <div class="bar"><div class="grow"><h2>Vendor invoices</h2><p class="sub">Make the dry-cleaner bill from the saved vendor rates. Super admin can change a price on the invoice, then send it to the vendor. Vendor payment is a 15-day cycle: bills stay unpaid on the 15th date, then move to paid on the 1st date. Riders and CSR cannot see or send vendor prices.</p></div></div>
+  <div class="card"><div class="grid"><label>Vendor name<input id="vi-name" placeholder="Khalid sb" value="Khalid sb"></label><label>Vendor WhatsApp<input id="vi-phone" inputmode="tel" placeholder="+92 321 4465475" value="+92 321 4465475"></label></div><div class="bar" style="margin:12px 0 0"><button type="button" class="btn p" id="vi-contact">Save vendor contact</button><span class="note" id="vi-contact-note">Default vendor is Khalid sb, +92 321 4465475. This number is used when you send a vendor invoice.</span></div></div>
+  <div class="card" id="vi-cycle"></div>
+  <div class="bar"><input id="vi-q" type="search" placeholder="Search order no or customer" class="grow"><select id="vi-cyc"><option value="now">This 15-day cycle</option><option value="prev">Previous 15-day cycle</option><option value="">All cycles</option></select><select id="vi-per"></select><select id="vi-st"><option value="">All orders</option><option value="unpaid">Unpaid</option><option value="paid">Paid</option><option value="open">No vendor invoice yet</option><option value="saved">Invoice saved</option><option value="sent">Sent to vendor</option></select></div>
   <div class="kpis" id="vi-kpis"></div>
-  <div class="card scroll"><table class="stack"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Items</th><th class="n">Vendor amount</th><th>Status</th><th></th></tr></thead><tbody id="vi-body"></tbody></table></div>
+  <div class="card scroll"><table class="stack"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Items</th><th class="n">Vendor amount</th><th>15-day cycle</th><th>Unpaid date</th><th>Paid date</th><th>Payment</th><th>Invoice</th><th></th></tr></thead><tbody id="vi-body"></tbody></table></div>
 </section>
 <section data-v="bank">
   <div class="bar"><div class="grow"><h2>Bank</h2><p class="sub">Import your company bank statement. Money in is matched to customer orders, money out to expenses, and anything unclear is kept for you to review. Only super admin logins can open this page.</p></div>
@@ -679,7 +680,7 @@ section[data-v]{scroll-margin-top:88px}
 <section data-v="staff">
   <div class="bar"><div class="grow"><h2>Logins and staff</h2><p class="sub">Create a username and password for each CSR. Only you can add, change or remove logins.</p></div><button class="btn p" data-act="new-login">+ New login</button><a class="btn" href="api.php?a=backup" download>Download backup</a><label class="btn" style="cursor:pointer">Restore backup<input type="file" id="wk-restore" accept=".json,application/json" hidden></label></div>
   <div class="card scroll"><table class="stack"><thead><tr><th>Name</th><th>Username</th><th>Access</th><th>Status</th><th>Last sign-in</th><th class="n">Orders entered</th></tr></thead><tbody id="s-body"></tbody></table></div>
-  <div class="card"><h3>How access works</h3><p class="note">Super admin, CSR and rider logins all see the same orders, invoices and customers. Super admin logins also see vendor rates, vendor invoices, profit, expenses, the activity log and this page. Vendor invoices start from the saved vendor rates. Only super admin can change those prices and send the vendor invoice to the vendor. CSR logins use our customer prices, book orders, add DC charges, make and send receipts and invoices, assign riders, see the riders page, and keep a separate feedback-call list for every customer, but not vendor rates, vendor invoices, expenses or profit. Rider logins use our customer prices, see every order, invoice and customer, add DC charges, and make and send receipts and invoices. Riders do not send vendor prices. The Jobs page still highlights the pickups and deliveries assigned to that rider. The server checks every request, so CSR and rider logins cannot open expenses, bank, finance or vendor data even by changing the page. Super admin sees these billing actions in the activity log.</p></div>
+  <div class="card"><h3>How access works</h3><p class="note">Super admin, CSR and rider logins all see the same orders, invoices and customers. Super admin logins also see vendor rates, vendor invoices, profit, expenses, the activity log and this page. Vendor invoices start from the saved vendor rates for Khalid sb. Only super admin can change those prices and send the vendor invoice to the vendor. Vendor bills stay unpaid for the 15-day cycle and are marked paid on the 1st date. CSR logins use our customer prices, book orders, add DC charges, make and send receipts and invoices, assign riders, see the riders page, and keep a separate feedback-call list for every customer, but not vendor rates, vendor invoices, expenses or profit. Rider logins use our customer prices, see every order, invoice and customer, add DC charges, and make and send receipts and invoices. Riders do not send vendor prices. The Jobs page still highlights the pickups and deliveries assigned to that rider. The server checks every request, so CSR and rider logins cannot open expenses, bank, finance or vendor data even by changing the page. Super admin sees these billing actions in the activity log.</p></div>
 </section>
 </main>
 <footer><div class="ft"><div class="ft-c"><b>Workonic Services</b><span class="ft-tag">Your Garments, Our Care</span><span class="ft-hl">Helpline <a href="tel:+923111103035">+923 111 10 3035</a></span><span>Email <a href="mailto:info@workonicservices.com">info@workonicservices.com</a></span><span class="note"><span id="sync">Connecting…</span></span></div>
@@ -1237,6 +1238,20 @@ function vCost(o){const inv=S.vInv&&o.id?S.vInv.get('inv-'+o.id):null;if(inv&&in
 function vendorDefaultLines(o){return(o.items||[]).map(i=>{const base=vRate(i.n);const rate=base==null?0:num(base)*(o.urgent?1.5:1);return{n:i.n,q:num(i.q),p:rate,def:rate}})}
 function vendorInvTotal(items){return(items||[]).reduce((s,i)=>s+num(i.q)*num(i.p),0)}
 function vendorInvId(orderId){return 'inv-'+orderId}
+const VENDOR_DEFAULT={name:'Khalid sb',phone:'+92 321 4465475'};
+function vendorCycle(dateStr){const d=pd(dateStr||iso(new Date()));const y=d.getFullYear(),m=d.getMonth(),day=d.getDate();
+  if(day<=15)return{key:y+'-'+pad(m+1)+'-A',label:'1–15 '+MON[m]+' '+y,start:iso(new Date(y,m,1)),end:iso(new Date(y,m,15)),unpaidDate:iso(new Date(y,m,15)),paidDate:iso(new Date(y,m+1,1))};
+  const last=new Date(y,m+1,0).getDate();
+  return{key:y+'-'+pad(m+1)+'-B',label:'16–'+last+' '+MON[m]+' '+y,start:iso(new Date(y,m,16)),end:iso(new Date(y,m,last)),unpaidDate:iso(new Date(y,m,last)),paidDate:iso(new Date(y,m+1,15))}}
+function vendorCycleNow(){return vendorCycle(iso(new Date()))}
+function vendorCyclePrev(){const c=vendorCycleNow();return vendorCycle(iso(add(pd(c.start),-1)))}
+function vendorPay(o,inv){const cyc=vendorCycle(o.date||iso(new Date()));const today=iso(new Date());
+  const due=(inv&&inv.dueDate)||cyc.unpaidDate;const payOn=(inv&&inv.payOn)||cyc.paidDate;
+  if(inv&&inv.payStatus==='paid')return{status:'paid',due,payOn,paidDate:inv.paidDate||payOn,cyc};
+  if(inv&&inv.holdUnpaid)return{status:'unpaid',due,payOn,paidDate:'',cyc};
+  if(today>=payOn)return{status:'paid',due,payOn,paidDate:(inv&&inv.paidDate)||payOn,cyc,auto:1};
+  return{status:'unpaid',due,payOn,paidDate:'',cyc}}
+function vendorPayTag(p){return p.status==='paid'?'<span class="tag k">Paid</span>':'<span class="tag a">Unpaid</span>'}
 function rProfit(){const r=range($('#pf-per').value||'month');const s=stats(r);
   const os=D.orders.filter(o=>!o.cancel&&inR(o.date||'',r)).map(o=>{const v=vCost(o);return{...o,vc:v.c,miss:v.miss}});
   const miss=os.filter(o=>o.miss).length;
@@ -1268,24 +1283,51 @@ async function vSave(fill){const items={...((S.vdoc&&S.vdoc.items)||{})};
 $('#vd-save').addEventListener('click',()=>vSave());
 $('#vd-offer').addEventListener('click',()=>vSave('offer'));
 $('#vd-dec').addEventListener('click',()=>vSave('dec'));
-function vendorContact(){return S.vContact||{}}
+function vendorContact(){const c=S.vContact||{};return{name:(c.name||'').trim()||VENDOR_DEFAULT.name,phone:(c.phone||'').trim()||VENDOR_DEFAULT.phone}}
 function rVendorInvoices(){if(!S.owner)return;const c=vendorContact();const name=$('#vi-name'),phone=$('#vi-phone');
-  if(name&&document.activeElement!==name&&!name.dataset.dirty)name.value=c.name||'';
-  if(phone&&document.activeElement!==phone&&!phone.dataset.dirty)phone.value=c.phone||'';
-  const q=($('#vi-q').value||'').trim().toLowerCase(),st=$('#vi-st').value,r=range($('#vi-per').value||'month');
-  let os=D.orders.filter(o=>!o.cancel&&inR(o.date||'',r));
+  if(name&&document.activeElement!==name&&!name.dataset.dirty)name.value=c.name;
+  if(phone&&document.activeElement!==phone&&!phone.dataset.dirty)phone.value=c.phone;
+  const now=vendorCycleNow(),prev=vendorCyclePrev(),cycPick=$('#vi-cyc')?$('#vi-cyc').value:'now';
+  const cyc=cycPick==='prev'?prev:cycPick==='now'?now:null;
+  const q=($('#vi-q').value||'').trim().toLowerCase(),st=$('#vi-st').value,r=range($('#vi-per').value||'all');
+  let os=D.orders.filter(o=>!o.cancel&&(cyc?inR(o.date||'',[cyc.start,cyc.end]):inR(o.date||'',r)));
   if(q)os=os.filter(o=>('w-'+o.no+' '+cName(o)).toLowerCase().includes(q));
-  os=os.filter(o=>{const inv=S.vInv.get(vendorInvId(o.id));if(st==='open')return !inv;if(st==='saved')return !!inv&&!inv.sentAt;if(st==='sent')return !!(inv&&inv.sentAt);return true});
+  os=os.filter(o=>{const inv=S.vInv.get(vendorInvId(o.id));const p=vendorPay(o,inv);if(st==='unpaid')return p.status==='unpaid';if(st==='paid')return p.status==='paid';if(st==='open')return !inv;if(st==='saved')return !!inv&&!inv.sentAt;if(st==='sent')return !!(inv&&inv.sentAt);return true});
   os.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||num(b.no)-num(a.no));
-  const saved=os.filter(o=>S.vInv.has(vendorInvId(o.id)));
-  $('#vi-kpis').innerHTML=kpi(os.length,'Orders shown')+kpi(saved.length,'Vendor invoices saved','hi')+kpi(rs(os.reduce((s,o)=>s+vCost(o).c,0)),'Vendor amount')+kpi(os.filter(o=>vCost(o).miss).length,'Orders missing a vendor rate');
-  $('#vi-body').innerHTML=os.length?os.map(o=>{const inv=S.vInv.get(vendorInvId(o.id));const amt=inv?num(inv.total):vCost(o).c;return `<tr><td><b>W-${esc(o.no)}</b>${o.urgent?' <span class="tag r">Urgent</span>':''}</td><td>${esc(nice(o.date))}</td><td>${esc(cName(o))}</td><td>${esc(itemsTxt(o))}</td><td class="n">${esc(rs(amt))}${!inv&&vCost(o).miss?' <span class="tag a">rate missing</span>':''}</td><td>${inv?(inv.sentAt?'<span class="tag k">Sent</span>':'<span class="tag b">Saved</span>'):'<span class="tag a">Not made</span>'}</td><td><button type="button" class="btn sm g" data-vinv="${esc(o.id)}">${inv?'Open vendor invoice':'Make vendor invoice'}</button></td></tr>`}).join(''):emptyRow(7,'No orders in this period.');}
-async function saveVendorContact(){const name=$('#vi-name').value.trim(),phone=$('#vi-phone').value.trim();
+  const allCycle=D.orders.filter(o=>!o.cancel&&(!cyc||inR(o.date||'',[cyc.start,cyc.end])));
+  const unpaid=allCycle.filter(o=>vendorPay(o,S.vInv.get(vendorInvId(o.id))).status==='unpaid');
+  const paid=allCycle.filter(o=>vendorPay(o,S.vInv.get(vendorInvId(o.id))).status==='paid');
+  const unpaidAmt=unpaid.reduce((s,o)=>s+vCost(o).c,0),paidAmt=paid.reduce((s,o)=>s+vCost(o).c,0);
+  const show=cyc||now;
+  $('#vi-cycle').innerHTML=`<h3>15-day payment cycle</h3><p class="note">All vendor bills in this cycle stay unpaid until the payment date. Unpaid date is the 15th. Paid date is the 1st for the 1–15 cycle, then the 15th for the 16–end cycle, so Khalid sb is paid after 15 days.</p>
+    <div class="kpis" style="margin:12px 0 0">${kpi(show.label,'Cycle','hi')}${kpi(nice(show.unpaidDate),'Unpaid date')}${kpi(nice(show.paidDate),'Paid date','bl')}${kpi(rs(unpaidAmt),'Unpaid now')}${kpi(rs(paidAmt),'Paid')}</div>
+    <div class="bar" style="margin:12px 0 0"><button type="button" class="btn g" id="vi-paid-cycle">Mark this cycle paid on ${esc(nice(show.paidDate))}</button><button type="button" class="btn" id="vi-unpaid-cycle">Keep this cycle unpaid</button></div>`;
+  $('#vi-kpis').innerHTML=kpi(os.length,'Orders shown')+kpi(unpaid.length,'Unpaid bills','hi')+kpi(paid.length,'Paid bills')+kpi(rs(os.reduce((s,o)=>s+vCost(o).c,0)),'Vendor amount')+kpi(os.filter(o=>vCost(o).miss).length,'Orders missing a vendor rate');
+  $('#vi-body').innerHTML=os.length?os.map(o=>{const inv=S.vInv.get(vendorInvId(o.id));const amt=inv?num(inv.total):vCost(o).c;const p=vendorPay(o,inv);return `<tr><td><b>W-${esc(o.no)}</b>${o.urgent?' <span class="tag r">Urgent</span>':''}</td><td>${esc(nice(o.date))}</td><td>${esc(cName(o))}</td><td>${esc(itemsTxt(o))}</td><td class="n">${esc(rs(amt))}${!inv&&vCost(o).miss?' <span class="tag a">rate missing</span>':''}</td><td>${esc(p.cyc.label)}</td><td>${esc(nice(p.due))}</td><td>${p.status==='paid'?esc(nice(p.paidDate)):esc(nice(p.payOn))}</td><td>${vendorPayTag(p)}</td><td>${inv?(inv.sentAt?'<span class="tag k">Sent</span>':'<span class="tag b">Saved</span>'):'<span class="tag a">Not made</span>'}</td><td><button type="button" class="btn sm g" data-vinv="${esc(o.id)}">${inv?'Open vendor invoice':'Make vendor invoice'}</button> <button type="button" class="btn sm" data-vpay="${esc(o.id)}" data-vst="${p.status==='paid'?'unpaid':'paid'}">${p.status==='paid'?'Keep unpaid':'Mark paid'}</button></td></tr>`}).join(''):emptyRow(11,'No orders in this 15-day cycle.');
+  const pb=$('#vi-paid-cycle');if(pb)pb.onclick=()=>markVendorCycle(show,'paid');
+  const ub=$('#vi-unpaid-cycle');if(ub)ub.onclick=()=>markVendorCycle(show,'unpaid');
+  syncVendorPaid();}
+async function saveVendorContact(){const name=$('#vi-name').value.trim()||VENDOR_DEFAULT.name,phone=$('#vi-phone').value.trim()||VENDOR_DEFAULT.phone;
   try{await S.db.doc('vendor/contact').set({name,phone,updated:Date.now(),by:S.lid||''});$('#vi-name').dataset.dirty='';$('#vi-phone').dataset.dirty='';toast('Vendor contact saved.')}catch(err){toast('Could not save vendor contact ('+(err&&err.code||'error')+').')}}
+function vendorInvDoc(o,extra){const saved=S.vInv.get(vendorInvId(o.id));const c=vendorContact();const cyc=vendorCycle(o.date||iso(new Date()));
+  const items=(saved&&saved.items&&saved.items.length?saved.items:vendorDefaultLines(o)).map(i=>({...i}));
+  const pay=vendorPay(o,saved);const status=(extra&&extra.payStatus)||(saved&&saved.payStatus)||pay.status;
+  return{orderId:o.id,orderNo:o.no,no:(saved&&saved.no)||('VINV-'+o.no),date:(saved&&saved.date)||nice(iso(new Date())),vendorName:(saved&&saved.vendorName)||c.name,vendorPhone:(saved&&saved.vendorPhone)||c.phone,note:(saved&&saved.note)||'',items,total:vendorInvTotal(items),urgent:!!o.urgent,sentAt:(saved&&saved.sentAt)||0,cycleKey:cyc.key,cycleStart:cyc.start,cycleEnd:cyc.end,dueDate:cyc.unpaidDate,payOn:cyc.paidDate,payStatus:status,paidDate:status==='paid'?((extra&&extra.paidDate)||(saved&&saved.paidDate)||cyc.paidDate):'',holdUnpaid:status==='unpaid'&&!!(extra&&extra.holdUnpaid||saved&&saved.holdUnpaid),by:S.lid||'',at:saved&&saved.at||Date.now(),updated:Date.now(),log:[...((saved&&saved.log)||[]),{t:Date.now(),by:S.lid||'',a:(extra&&extra.a)||'Saved vendor invoice',amt:vendorInvTotal(items)}].slice(-40)}}
+async function markVendorPay(id,status){if(!S.owner){toast('Only super admin can change vendor payment.');return}const o=D.orders.find(x=>x.id===id)||S.o.get(id);if(!o||!o.no)return;
+  const cyc=vendorCycle(o.date||iso(new Date()));const doc=vendorInvDoc({id,...o},{payStatus:status,paidDate:status==='paid'?cyc.paidDate:'',holdUnpaid:status==='unpaid',a:status==='paid'?'Marked vendor bill paid on '+nice(cyc.paidDate):'Kept vendor bill unpaid'});
+  try{await S.db.doc('vendor/'+vendorInvId(id)).set(doc);S.vInv.set(vendorInvId(id),doc);toast(status==='paid'?'Vendor bill marked paid on '+nice(cyc.paidDate)+'.':'Vendor bill kept unpaid until '+nice(cyc.paidDate)+'.')}catch(err){toast('Could not update vendor payment ('+(err&&err.code||'error')+').')}}
+async function markVendorCycle(cyc,status){if(!S.owner||!cyc)return;const os=D.orders.filter(o=>!o.cancel&&inR(o.date||'',[cyc.start,cyc.end]));if(!os.length){toast('No orders in this 15-day cycle.');return}
+  try{for(const o of os){const doc=vendorInvDoc(o,{payStatus:status,paidDate:status==='paid'?cyc.paidDate:'',holdUnpaid:status==='unpaid',a:status==='paid'?'Marked 15-day vendor cycle paid on '+nice(cyc.paidDate):'Kept 15-day vendor cycle unpaid'});await S.db.doc('vendor/'+vendorInvId(o.id)).set(doc);S.vInv.set(vendorInvId(o.id),doc)}
+    toast(status==='paid'?'Cycle marked paid on '+nice(cyc.paidDate)+'.':'Cycle kept unpaid.')}catch(err){toast('Could not update the vendor cycle ('+(err&&err.code||'error')+').')}}
+async function syncVendorPaid(){if(!S.owner||S.vPaySync)return;const today=iso(new Date());const todo=[];
+  for(const o of D.orders){if(o.cancel)continue;const inv=S.vInv.get(vendorInvId(o.id));const p=vendorPay(o,inv);if(p.auto&&(!inv||inv.payStatus!=='paid'))todo.push(o)}
+  if(!todo.length)return;S.vPaySync=1;
+  try{for(const o of todo){const cyc=vendorCycle(o.date||today);const doc=vendorInvDoc(o,{payStatus:'paid',paidDate:cyc.paidDate,a:'Added vendor bill to paid on '+nice(cyc.paidDate)});await S.db.doc('vendor/'+vendorInvId(o.id)).set(doc);S.vInv.set(vendorInvId(o.id),doc)}}catch(err){}
+  S.vPaySync=0}
 $('#vi-name').addEventListener('input',e=>{e.target.dataset.dirty='1'});
 $('#vi-phone').addEventListener('input',e=>{e.target.dataset.dirty='1'});
 $('#vi-contact').addEventListener('click',saveVendorContact);
-function drawVendorInvoice(inv,o){const items=inv.items||[],W=1000,rowH=44,H=620+items.length*rowH+(inv.note?36:0);const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;const x=cv.getContext('2d');x.scale(2,2);
+function drawVendorInvoice(inv,o){const items=inv.items||[],W=1000,rowH=44,H=680+items.length*rowH+(inv.note?36:0);const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;const x=cv.getContext('2d');x.scale(2,2);
   const F=(w,s)=>`${w} ${s}px "Plus Jakarta Sans", Arial, sans-serif`;const G='#064d3b',B='#0384c6',INK='#14211d',MUT='#5b6b66',LINE='#dbe5ea';
   const T=(t,X,Y,font,col,al='left')=>{x.font=font;x.fillStyle=col;x.textAlign=al;x.fillText(String(t),X,Y)};
   const fit=(t,max,font)=>{x.font=font;t=String(t);if(x.measureText(t).width<=max)return t;while(t.length&&x.measureText(t+'…').width>max)t=t.slice(0,-1);return t+'…'};
@@ -1304,6 +1346,8 @@ function drawVendorInvoice(inv,o){const items=inv.items||[],W=1000,rowH=44,H=620
   items.forEach((it,i)=>{if(i%2){x.fillStyle='#fafcfd';x.fillRect(40,y,W-80,rowH)}x.strokeStyle=LINE;x.beginPath();x.moveTo(40,y+rowH);x.lineTo(W-40,y+rowH);x.stroke();
     T(i+1,56,y+28,F(500,15),MUT);T(fit(it.n,W-520,F(600,15)),96,y+28,F(600,15),INK);T(num(it.q),W-330,y+28,F(500,15),INK,'right');T(rs(it.p),W-200,y+28,F(500,15),INK,'right');T(rs(num(it.q)*num(it.p)),W-56,y+28,F(700,15),INK,'right');y+=rowH});
   y+=28;x.fillStyle=G;x.beginPath();x.roundRect(W-420,y-8,380,52,10);x.fill();T('Vendor total',W-400,y+26,F(700,18),'#fff');T(rs(vendorInvTotal(items)),W-56,y+28,F(800,24),'#fff','right');y+=78;
+  const pay=vendorPay(o,inv);T('15-day cycle: '+pay.cyc.label,40,y,F(600,15),INK);y+=24;
+  T(pay.status==='paid'?'Paid on '+nice(pay.paidDate):'Unpaid · due '+nice(pay.due)+' · paid date '+nice(pay.payOn),40,y,F(600,15),pay.status==='paid'?G:'#9a5b00');y+=28;
   if(o.urgent){T('Urgent order: default vendor rates include +50%.',40,y,F(500,15),MUT);y+=28}
   if(inv.note){T(fit(inv.note,W-80,F(500,15)),40,y,F(500,15),INK);y+=32}
   x.strokeStyle=LINE;x.beginPath();x.moveTo(40,y);x.lineTo(W-40,y);x.stroke();
@@ -1311,20 +1355,21 @@ function drawVendorInvoice(inv,o){const items=inv.items||[],W=1000,rowH=44,H=620
   cv.H=H;cv.links=[];return cv}
 function vendorInvoiceDlg(id){if(!S.owner){toast('Only super admin can make or send vendor invoices.');return}const o=D.orders.find(x=>x.id===id)||S.o.get(id);if(!o||!o.no)return;
   const saved=S.vInv.get(vendorInvId(id));const contact=vendorContact();
-  const inv={no:'VINV-'+o.no,date:nice(iso(new Date())),vendorName:(saved&&saved.vendorName)||contact.name||'',vendorPhone:(saved&&saved.vendorPhone)||contact.phone||'',note:(saved&&saved.note)||'',items:(saved&&saved.items&&saved.items.length?saved.items:vendorDefaultLines(o)).map(i=>({...i})),sentAt:saved&&saved.sentAt||0,log:(saved&&saved.log)||[]};
-  open('Vendor invoice for W-'+o.no,`<p class="note">Vendor rates are filled in by default${o.urgent?' , with urgent +50%':''}. Change a rate if this order is different, then save. Only super admin sends this invoice to the vendor.</p>
-    <div class="grid"><label>Vendor name<input id="vx-vn" value="${esc(inv.vendorName)}"></label><label>Vendor WhatsApp<input id="vx-vp" inputmode="tel" value="${esc(inv.vendorPhone)}"></label><label>Invoice date<input id="vx-dt" value="${esc(inv.date)}"></label><label>Note<input id="vx-nt" value="${esc(inv.note)}" placeholder="Optional note for the vendor"></label></div>
+  const pay=vendorPay(o,saved);const inv={no:'VINV-'+o.no,date:nice(iso(new Date())),vendorName:(saved&&saved.vendorName)||contact.name||VENDOR_DEFAULT.name,vendorPhone:(saved&&saved.vendorPhone)||contact.phone||VENDOR_DEFAULT.phone,note:(saved&&saved.note)||'',items:(saved&&saved.items&&saved.items.length?saved.items:vendorDefaultLines(o)).map(i=>({...i})),sentAt:saved&&saved.sentAt||0,log:(saved&&saved.log)||[],payStatus:(saved&&saved.payStatus)||pay.status,paidDate:(saved&&saved.paidDate)||pay.paidDate,dueDate:pay.due,payOn:pay.payOn,holdUnpaid:!!(saved&&saved.holdUnpaid)};
+  open('Vendor invoice for W-'+o.no,`<p class="note">Vendor rates are filled in by default${o.urgent?' , with urgent +50%':''}. Change a rate if this order is different, then save. This bill stays unpaid on ${esc(nice(pay.due))} and is paid on ${esc(nice(pay.payOn))}. Only super admin sends this invoice to the vendor.</p>
+    <div class="grid"><label>Vendor name<input id="vx-vn" value="${esc(inv.vendorName)}"></label><label>Vendor WhatsApp<input id="vx-vp" inputmode="tel" value="${esc(inv.vendorPhone)}"></label><label>Invoice date<input id="vx-dt" value="${esc(inv.date)}"></label><label>Note<input id="vx-nt" value="${esc(inv.note)}" placeholder="Optional note for the vendor"></label><label>Payment<select id="vx-pay"><option value="unpaid"${inv.payStatus!=='paid'?' selected':''}>Unpaid · ${esc(nice(pay.due))}</option><option value="paid"${inv.payStatus==='paid'?' selected':''}>Paid · ${esc(nice(pay.payOn))}</option></select></label></div>
     <div class="card scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Default rate</th><th class="n">Rate now</th><th class="n">Amount</th></tr></thead><tbody id="vx-lines"></tbody></table></div>
     <div class="wabox" style="margin-top:12px"><button type="button" class="btn" id="vx-reset">Use vendor rates</button><button type="button" class="btn p" id="vx-save">Save vendor invoice</button><button type="button" class="btn g" id="vx-dl">Download image</button><button type="button" class="btn" id="vx-pdf">Download PDF</button><a class="btn wa" id="vx-wa" target="_blank" rel="noopener">${WA_IC} Send to vendor on WhatsApp</a></div>
     <div class="iv-wrap" style="margin-top:12px"><img id="vx-img" alt="Vendor invoice preview" style="width:100%;border:1px solid var(--line);border-radius:10px;display:block;background:#fff"></div>`,null);
   const lines=()=>{$('#vx-lines').innerHTML=inv.items.map((it,i)=>`<tr><td>${esc(it.n)}</td><td class="n"><input data-vx="q" data-i="${i}" type="number" min="0" inputmode="numeric" value="${esc(it.q)}" style="width:72px;text-align:end"></td><td class="n">${esc(rs(it.def))}</td><td class="n"><input data-vx="p" data-i="${i}" type="number" min="0" inputmode="numeric" value="${esc(it.p)}" style="width:96px;text-align:end"></td><td class="n vx-amt">${esc(rs(num(it.q)*num(it.p)))}</td></tr>`).join('')+`<tr><td colspan="4"><b>Vendor total</b></td><td class="n"><b id="vx-tot">${esc(rs(vendorInvTotal(inv.items)))}</b></td></tr>`};
-  let cv;const read=()=>{inv.vendorName=$('#vx-vn').value.trim();inv.vendorPhone=$('#vx-vp').value.trim();inv.date=$('#vx-dt').value.trim();inv.note=$('#vx-nt').value.trim()};
+  let cv;const read=()=>{inv.vendorName=$('#vx-vn').value.trim()||VENDOR_DEFAULT.name;inv.vendorPhone=$('#vx-vp').value.trim()||VENDOR_DEFAULT.phone;inv.date=$('#vx-dt').value.trim();inv.note=$('#vx-nt').value.trim();inv.payStatus=$('#vx-pay')?$('#vx-pay').value:'unpaid';inv.holdUnpaid=inv.payStatus==='unpaid'&&iso(new Date())>=pay.payOn;inv.paidDate=inv.payStatus==='paid'?(inv.paidDate||pay.payOn):''};
   const draw=()=>{if(!$('#vx-img'))return;read();cv=drawVendorInvoice(inv,o);$('#vx-img').src=cv.toDataURL('image/png');const n=waNum(inv.vendorPhone);const a=$('#vx-wa');const msg=`Workonic Services vendor invoice ${inv.no} for order W-${o.no}. Vendor total ${rs(vendorInvTotal(inv.items))}. Please confirm.`;if(n){a.href='https://wa.me/'+n+'?text='+encodeURIComponent(msg);a.style.display=''}else{a.removeAttribute('href');a.style.display=''}};
   const refresh=()=>{lines();draw()};
   lines();
-  $('#dlg-b').addEventListener('input',e=>{const inp=e.target.closest('[data-vx]');if(inp){const it=inv.items[+inp.dataset.i];if(!it)return;it[inp.dataset.vx]=num(inp.value);const row=inp.closest('tr');if(row)row.querySelector('.vx-amt').textContent=rs(num(it.q)*num(it.p));const tot=$('#vx-tot');if(tot)tot.textContent=rs(vendorInvTotal(inv.items));draw();return}if(e.target.closest('#vx-vn,#vx-vp,#vx-dt,#vx-nt'))draw()});
+  $('#dlg-b').addEventListener('input',e=>{const inp=e.target.closest('[data-vx]');if(inp){const it=inv.items[+inp.dataset.i];if(!it)return;it[inp.dataset.vx]=num(inp.value);const row=inp.closest('tr');if(row)row.querySelector('.vx-amt').textContent=rs(num(it.q)*num(it.p));const tot=$('#vx-tot');if(tot)tot.textContent=rs(vendorInvTotal(inv.items));draw();return}if(e.target.closest('#vx-vn,#vx-vp,#vx-dt,#vx-nt,#vx-pay'))draw()});
+  $('#dlg-b').addEventListener('change',e=>{if(e.target.closest('#vx-pay'))draw()});
   $('#vx-reset').addEventListener('click',()=>{inv.items=vendorDefaultLines(o);refresh();toast('Vendor rates filled in again.')});
-  const persist=async(extra)=>{read();const doc={orderId:id,orderNo:o.no,no:inv.no,date:inv.date,vendorName:inv.vendorName,vendorPhone:inv.vendorPhone,note:inv.note,items:inv.items,total:vendorInvTotal(inv.items),urgent:!!o.urgent,sentAt:extra&&extra.sentAt||inv.sentAt||0,by:S.lid||'',at:saved&&saved.at||Date.now(),updated:Date.now(),log:[...(inv.log||[]),{t:Date.now(),by:S.lid||'',a:(extra&&extra.a)||'Saved vendor invoice',amt:vendorInvTotal(inv.items)}].slice(-40)};
+  const persist=async(extra)=>{read();const cyc=vendorCycle(o.date||iso(new Date()));const doc={orderId:id,orderNo:o.no,no:inv.no,date:inv.date,vendorName:inv.vendorName,vendorPhone:inv.vendorPhone,note:inv.note,items:inv.items,total:vendorInvTotal(inv.items),urgent:!!o.urgent,sentAt:extra&&extra.sentAt||inv.sentAt||0,cycleKey:cyc.key,cycleStart:cyc.start,cycleEnd:cyc.end,dueDate:cyc.unpaidDate,payOn:cyc.paidDate,payStatus:inv.payStatus||'unpaid',paidDate:inv.payStatus==='paid'?(inv.paidDate||cyc.paidDate):'',holdUnpaid:inv.payStatus!=='paid'&&!!inv.holdUnpaid,by:S.lid||'',at:saved&&saved.at||Date.now(),updated:Date.now(),log:[...(inv.log||[]),{t:Date.now(),by:S.lid||'',a:(extra&&extra.a)||'Saved vendor invoice',amt:vendorInvTotal(inv.items)}].slice(-40)};
     try{await S.db.doc('vendor/'+vendorInvId(id)).set(doc);if(inv.vendorName||inv.vendorPhone)await S.db.doc('vendor/contact').set({name:inv.vendorName,phone:inv.vendorPhone,updated:Date.now(),by:S.lid||''});inv.log=doc.log;inv.sentAt=doc.sentAt;S.vInv.set(vendorInvId(id),doc);toast((extra&&extra.msg)||'Vendor invoice saved.');return true}catch(err){toast('Could not save vendor invoice ('+(err&&err.code||'error')+').');return false}};
   $('#vx-save').addEventListener('click',()=>persist());
   $('#vx-dl').addEventListener('click',async()=>{if(!await persist({a:'Downloaded vendor invoice',msg:'Vendor invoice saved. Image download started.'}))return;const dl=await claude.use('downloads').catch(()=>null);const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!dl){toast('Saving files is not available here.');return}try{await dl.save({filename:'Workonic-vendor-invoice-'+inv.no+'.png',data:blob})}catch(err){toast(err&&err.code==='declined'?'Download cancelled.':'Could not save the image.')}});
@@ -1919,6 +1964,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
   const wa=e.target.closest('a.wa');if(wa){const oid=wa.dataset.oid||(wa.closest('[data-o]')||{}).dataset.o||(wa.closest('[data-id]')||{}).dataset.id;if(oid)noteAct(oid,wa.dataset.bill||'Sent receipt on WhatsApp');return}
   const ivb=e.target.closest('[data-inv]');if(ivb){invoiceDlg(ivb.dataset.inv);return}
   const vib=e.target.closest('[data-vinv]');if(vib){e.preventDefault();e.stopPropagation();vendorInvoiceDlg(vib.dataset.vinv);return}
+  const vpb=e.target.closest('[data-vpay]');if(vpb){e.preventDefault();e.stopPropagation();markVendorPay(vpb.dataset.vpay,vpb.dataset.vst);return}
   const jb=e.target.closest('[data-job]');if(jb){jobAct(jb.dataset.job,jb.dataset.id);return}
   const fd=e.target.closest('.feed div[data-o]');if(fd){orderDlg(fd.dataset.o);return}
   const tr=e.target.closest('tr[data-o],tr[data-c],tr[data-k],tr[data-e],tr[data-l],tr[data-bk]');if(!tr)return;if(tr.dataset.bk){bankDlg(tr.dataset.bk);return}if(tr.dataset.l){loginDlg(tr.dataset.l);return}
@@ -1932,8 +1978,8 @@ for(const s of['#o-per','#e-per','#r-per','#rd-per','#ac-per','#iv-per','#vi-per
 $('#o-st').innerHTML+=STATUSES.map(s=>`<option>${s}</option>`).join('');
 $('#e-cat').innerHTML+=EXP_CATS.map(s=>`<option>${esc(s)}</option>`).join('');
 $('#dl-items').innerHTML=PRICES.map(p=>`<option value="${esc(p[1])}">Rs ${p[2]}</option>`).join('');
-for(const s of['#bk-per','#bk-from','#bk-to','#bk-q','#bk-f','#au-per','#au-cf','#au-of','#fn-per','#pf-per','#iv-q','#iv-per','#iv-st','#vi-q','#vi-per','#vi-st','#rd-per','#ac-per','#ac-who','#rp-q','#rp-f','#r-per','#o-q','#o-st','#o-per','#o-pay','#c-q','#c-f','#fb-q','#fb-f','#k-q','#k-st','#e-per','#e-cat','#e-q'])$(s).addEventListener('input',render);
-$('#p-q').addEventListener('input',rPrices);$('#rd-per').value='today';$('#iv-per').value='all';$('#ac-per').value='week';
+for(const s of['#bk-per','#bk-from','#bk-to','#bk-q','#bk-f','#au-per','#au-cf','#au-of','#fn-per','#pf-per','#iv-q','#iv-per','#iv-st','#vi-q','#vi-cyc','#vi-per','#vi-st','#rd-per','#ac-per','#ac-who','#rp-q','#rp-f','#r-per','#o-q','#o-st','#o-per','#o-pay','#c-q','#c-f','#fb-q','#fb-f','#k-q','#k-st','#e-per','#e-cat','#e-q'])$(s).addEventListener('input',render);
+$('#p-q').addEventListener('input',rPrices);$('#rd-per').value='today';$('#iv-per').value='all';$('#vi-per').value='all';$('#ac-per').value='week';
 $('#r-copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastCSV);toast('Copied. Paste it into Excel or Google Sheets.')}catch{toast('Copy was blocked by the browser.')}});
 const THEME_KEY='wk-theme';
 function applyTheme(t){document.documentElement.dataset.theme=t==='dark'?'dark':'light';try{localStorage.setItem(THEME_KEY,document.documentElement.dataset.theme)}catch{}const b=$('#tb-theme');if(b)b.textContent=document.documentElement.dataset.theme==='dark'?'Light':'Dark'}
@@ -1975,7 +2021,7 @@ document.addEventListener('change',async e=>{if(e.target.id!=='wk-restore')retur
 function confirmRestore(j){const d=j&&(j.data||j);if(!d||typeof d!=='object'){toast('Not a backup file.');return false}const n=Object.values(d).reduce((a,x)=>a+Object.keys(x||{}).length,0);return window.confirm('Restore '+n+' records from this file? Records with the same id are replaced; others are kept.')}
 function enter(L){S.login=L;S.lid=L.id;S.owner=S.claudeOwner&&L.role==='owner';S.role=S.owner?'owner':L.role==='rider'?'rider':'csr';
   document.body.classList.remove('locked');document.body.classList.toggle('owner',S.owner);document.body.classList.toggle('rider',S.role==='rider');
-  if(!S.owner){const vb=$('#vi-body');if(vb)vb.innerHTML='';const vk=$('#vi-kpis');if(vk)vk.innerHTML='';}
+  if(!S.owner){const vb=$('#vi-body');if(vb)vb.innerHTML='';const vk=$('#vi-kpis');if(vk)vk.innerHTML='';const vc=$('#vi-cycle');if(vc)vc.innerHTML='';}
   for(const a of document.querySelectorAll('nav a[data-r]'))a.style.display=a.dataset.r.split(' ').includes(S.role)?'':'none';
   $('#who-n').textContent=L.name||L.id;$('#who-av').textContent=(L.name||L.id||'?').trim().charAt(0).toUpperCase();
   $('#role').textContent=S.owner?'Super admin · full access':L.role==='owner'?'Owner login, but this claude.ai account is not the owner’s: CSR access':S.role==='rider'?'Rider':'CSR';
