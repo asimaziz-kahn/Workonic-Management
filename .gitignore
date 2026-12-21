@@ -1,0 +1,4 @@
+portal/data/*.sqlite
+portal/data/*.sqlite-*
+__pycache__/
+*.pyc
