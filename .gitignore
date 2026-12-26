@@ -1,4 +1,5 @@
 portal/data/*.sqlite
 portal/data/*.sqlite-*
+portal/data/whatsapp.json
 __pycache__/
 *.pyc

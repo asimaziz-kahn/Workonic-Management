@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import hmac
 import json
@@ -10,7 +11,10 @@ import os
 import re
 import secrets
 import sqlite3
+import ssl
 import time
+import urllib.error
+import urllib.request
 from datetime import datetime
 from http.cookies import SimpleCookie
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -438,6 +442,23 @@ class Handler(BaseHTTPRequestHandler):
             headers.append(("Content-Disposition", f'attachment; filename="workonic-backup-{stamp:%Y-%m-%d}.json"'))
             return {"version": 1, "exported": stamp.isoformat(timespec="seconds"), "data": all_docs}, 200
 
+        if action == "wa-status":
+            return wa_public(wa_load(), me["role"] == "owner"), 200
+
+        if action == "wa-config":
+            if me["role"] != "owner":
+                raise ApiError("permission-denied", 403)
+            if self.command != "POST":
+                raise ApiError("bad-request", 405)
+            return wa_public(wa_save(self.read_json()), True), 200
+
+        if action == "wa-send":
+            if self.command != "POST":
+                raise ApiError("bad-request", 405)
+            if me["role"] not in ("owner", "csr", "rider"):
+                raise ApiError("permission-denied", 403)
+            return wa_send_invoice(wa_load(), self.read_json()), 200
+
         if action == "restore":
             if me["role"] != "owner":
                 raise ApiError("permission-denied", 403)
@@ -502,6 +523,231 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         if not head:
             self.wfile.write(data)
+
+
+WA_FILE = ROOT / "data" / "whatsapp.json"
+
+
+def wa_digits(phone: str) -> str:
+    digits = re.sub(r"\D", "", phone or "")
+    if digits.startswith("0092"):
+        digits = digits[2:]
+    if digits.startswith("0"):
+        digits = "92" + digits[1:]
+    if len(digits) == 10 and digits.startswith("3"):
+        digits = "92" + digits
+    return digits if len(digits) >= 11 else ""
+
+
+def wa_load() -> dict:
+    saved = {}
+    if WA_FILE.is_file():
+        try:
+            raw = json.loads(WA_FILE.read_text(encoding="utf-8"))
+            if isinstance(raw, dict):
+                saved = raw
+        except (OSError, json.JSONDecodeError):
+            saved = {}
+    token = os.environ.get("WHATSAPP_TOKEN") or str(saved.get("token") or getattr(config, "WHATSAPP_TOKEN", "") or "")
+    phone_id = os.environ.get("WHATSAPP_PHONE_NUMBER_ID") or str(saved.get("phoneNumberId") or getattr(config, "WHATSAPP_PHONE_NUMBER_ID", "") or "")
+    template = os.environ.get("WHATSAPP_TEMPLATE") or str(saved.get("template") or getattr(config, "WHATSAPP_TEMPLATE", "") or "")
+    language = os.environ.get("WHATSAPP_TEMPLATE_LANG") or str(saved.get("language") or getattr(config, "WHATSAPP_TEMPLATE_LANG", "") or "en")
+    version = os.environ.get("WHATSAPP_API_VERSION") or str(saved.get("version") or getattr(config, "WHATSAPP_API_VERSION", "") or "v21.0")
+    body_vars = saved.get("bodyVars")
+    if body_vars is None:
+        body_vars = True
+    return {
+        "token": token.strip(),
+        "phoneNumberId": phone_id.strip(),
+        "template": template.strip(),
+        "language": (language or "en").strip() or "en",
+        "version": (version or "v21.0").strip() or "v21.0",
+        "bodyVars": bool(body_vars),
+    }
+
+
+def wa_public(cfg: dict, owner: bool) -> dict:
+    ready = bool(cfg.get("token") and cfg.get("phoneNumberId"))
+    out = {"ready": ready, "tokenSet": bool(cfg.get("token")), "templateSet": bool(cfg.get("template"))}
+    if owner:
+        out.update({
+            "phoneNumberId": cfg.get("phoneNumberId") or "",
+            "template": cfg.get("template") or "",
+            "language": cfg.get("language") or "en",
+            "bodyVars": bool(cfg.get("bodyVars", True)),
+        })
+    return out
+
+
+def wa_save(body: dict) -> dict:
+    current = {}
+    if WA_FILE.is_file():
+        try:
+            raw = json.loads(WA_FILE.read_text(encoding="utf-8"))
+            if isinstance(raw, dict):
+                current = raw
+        except (OSError, json.JSONDecodeError):
+            current = {}
+    token = str(body.get("token") or "").strip()
+    phone_id = re.sub(r"\D", "", str(body.get("phoneNumberId") or ""))
+    template = str(body.get("template") or "").strip()
+    language = str(body.get("language") or "en").strip() or "en"
+    if token:
+        current["token"] = token
+    if phone_id:
+        current["phoneNumberId"] = phone_id
+    current["template"] = template
+    current["language"] = language
+    current["bodyVars"] = bool(body.get("bodyVars", True))
+    if not current.get("token") or not current.get("phoneNumberId"):
+        raise ApiError("wa-incomplete", 400)
+    WA_FILE.parent.mkdir(parents=True, exist_ok=True)
+    WA_FILE.write_text(json.dumps(current, ensure_ascii=False, indent=2), encoding="utf-8")
+    try:
+        os.chmod(WA_FILE, 0o600)
+    except OSError:
+        pass
+    return wa_load()
+
+
+def wa_ssl() -> ssl.SSLContext:
+    ctx = ssl.create_default_context()
+    if ctx.get_ca_certs():
+        return ctx
+    for path in (
+        os.environ.get("SSL_CERT_FILE") or "",
+        "/etc/ssl/cert.pem",
+        "/private/etc/ssl/cert.pem",
+        "/etc/ssl/certs/ca-certificates.crt",
+    ):
+        if path and os.path.isfile(path):
+            try:
+                ctx.load_verify_locations(path)
+            except ssl.SSLError:
+                continue
+            if ctx.get_ca_certs():
+                return ctx
+    return ctx
+
+
+def graph_call(method: str, url: str, token: str, data: bytes | None = None, content_type: str | None = None) -> tuple[int, dict]:
+    req = urllib.request.Request(url, data=data, method=method)
+    req.add_header("Authorization", "Bearer " + token)
+    if content_type:
+        req.add_header("Content-Type", content_type)
+    try:
+        with urllib.request.urlopen(req, timeout=45, context=wa_ssl()) as resp:
+            raw = resp.read().decode() or "{}"
+            try:
+                payload = json.loads(raw)
+            except json.JSONDecodeError:
+                payload = {"raw": raw[:300]}
+            return resp.status, payload if isinstance(payload, dict) else {"raw": raw[:300]}
+    except urllib.error.HTTPError as err:
+        raw = err.read().decode() if err.fp else ""
+        try:
+            payload = json.loads(raw) if raw else {}
+        except json.JSONDecodeError:
+            payload = {"error": {"message": raw[:300]}}
+        return err.code, payload if isinstance(payload, dict) else {"error": {"message": raw[:300]}}
+    except urllib.error.URLError as err:
+        raise ApiError("wa-offline", 502, {"message": "Could not reach WhatsApp. Check the server internet and try again."})
+
+
+def graph_error(payload: dict) -> tuple[str, str]:
+    err = payload.get("error") if isinstance(payload.get("error"), dict) else {}
+    code = str(err.get("code") or "")
+    message = str(err.get("message") or payload.get("message") or "WhatsApp rejected the send.")
+    if code in ("131047", "131026") or "24 hour" in message.lower() or "re-engagement" in message.lower():
+        return "wa-window", "WhatsApp only allows a free-form invoice if the customer messaged this business number in the last 24 hours. Add an approved invoice template in WhatsApp settings, then send again."
+    if code in ("190", "102") or "access token" in message.lower():
+        return "wa-token", "The WhatsApp access token was rejected. Super admin should paste a new token."
+    return "wa-send", message[:240]
+
+
+def wa_upload_pdf(cfg: dict, pdf: bytes, filename: str) -> str:
+    boundary = "----Workonic" + secrets.token_hex(12)
+    parts = []
+    def field(name: str, value: str) -> None:
+        parts.append(f"--{boundary}\r\nContent-Disposition: form-data; name=\"{name}\"\r\n\r\n{value}\r\n".encode())
+    field("messaging_product", "whatsapp")
+    field("type", "application/pdf")
+    parts.append(
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{filename}\"\r\nContent-Type: application/pdf\r\n\r\n".encode()
+        + pdf
+        + b"\r\n"
+    )
+    parts.append(f"--{boundary}--\r\n".encode())
+    url = f"https://graph.facebook.com/{cfg['version']}/{cfg['phoneNumberId']}/media"
+    status, payload = graph_call("POST", url, cfg["token"], b"".join(parts), f"multipart/form-data; boundary={boundary}")
+    media_id = str(payload.get("id") or "")
+    if status >= 400 or not media_id:
+        code, message = graph_error(payload)
+        raise ApiError(code, 502, {"message": message})
+    return media_id
+
+
+def wa_post_message(cfg: dict, payload: dict) -> dict:
+    url = f"https://graph.facebook.com/{cfg['version']}/{cfg['phoneNumberId']}/messages"
+    status, result = graph_call("POST", url, cfg["token"], json.dumps(payload).encode(), "application/json")
+    if status >= 400:
+        code, message = graph_error(result)
+        raise ApiError(code, 502, {"message": message})
+    return result
+
+
+def wa_send_invoice(cfg: dict, body: dict) -> dict:
+    if not cfg.get("token") or not cfg.get("phoneNumberId"):
+        raise ApiError("wa-not-configured", 400, {"message": "WhatsApp Cloud API is not set up yet. Super admin can add it on Logins and staff."})
+    to = wa_digits(str(body.get("to") or ""))
+    if not to:
+        raise ApiError("wa-phone", 400, {"message": "This customer does not have a valid WhatsApp number."})
+    filename = re.sub(r"[^A-Za-z0-9._-]+", "-", str(body.get("filename") or "Workonic-invoice.pdf"))[:80] or "Workonic-invoice.pdf"
+    if not filename.lower().endswith(".pdf"):
+        filename += ".pdf"
+    try:
+        pdf = base64.b64decode(str(body.get("pdf") or ""), validate=False)
+    except (ValueError, TypeError):
+        raise ApiError("bad-data", 400)
+    if not pdf.startswith(b"%PDF") or len(pdf) > 8_000_000:
+        raise ApiError("bad-data", 400, {"message": "The invoice PDF could not be read."})
+    caption = str(body.get("caption") or "Your Workonic Services invoice is attached.")[:900]
+    media_id = wa_upload_pdf(cfg, pdf, filename)
+    template = cfg.get("template") or ""
+    if template:
+        result = wa_post_message(cfg, {
+            "messaging_product": "whatsapp",
+            "to": to,
+            "type": "template",
+            "template": {
+                "name": template,
+                "language": {"code": cfg.get("language") or "en"},
+                "components": (
+                    [{"type": "header", "parameters": [{"type": "document", "document": {"id": media_id, "filename": filename}}]}]
+                    + ([{"type": "body", "parameters": [
+                        {"type": "text", "text": str(body.get("name") or "Customer")[:60]},
+                        {"type": "text", "text": str(body.get("invoiceNo") or "")[:40]},
+                        {"type": "text", "text": str(body.get("orderNo") or "")[:40]},
+                        {"type": "text", "text": str(body.get("total") or "")[:40]},
+                    ]}] if cfg.get("bodyVars", True) else [])
+                ),
+            },
+        })
+    else:
+        try:
+            result = wa_post_message(cfg, {
+                "messaging_product": "whatsapp",
+                "to": to,
+                "type": "document",
+                "document": {"id": media_id, "filename": filename, "caption": caption},
+            })
+        except ApiError as err:
+            if err.code == "wa-window":
+                raise ApiError("wa-window", 502, {"message": err.extra.get("message")})
+            raise
+    messages = result.get("messages") if isinstance(result.get("messages"), list) else []
+    message_id = str((messages[0] or {}).get("id") or "") if messages else ""
+    return {"ok": True, "to": to, "id": message_id, "template": bool(template)}
 
 
 def main() -> None:

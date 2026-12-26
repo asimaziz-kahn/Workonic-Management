@@ -551,7 +551,7 @@ section[data-v]{scroll-margin-top:88px}
   <div class="card"><div class="feed" id="ac-feed"></div></div>
 </section>
 <section data-v="invoices">
-  <div class="bar"><div class="grow"><h2>Invoices</h2><p class="sub">Create a bill, add delivery charges (DC), then download or copy the invoice and send it on the customer's WhatsApp. CSR and riders can make and send bills. Every order gets an invoice automatically.</p></div><button class="btn p" data-act="new-order">+ New order</button></div>
+  <div class="bar"><div class="grow"><h2>Invoices</h2><p class="sub">Create a bill, add delivery charges (DC), then send the invoice PDF straight to the customer's WhatsApp. CSR and riders can make and send bills. Every order gets an invoice automatically.</p></div><button class="btn p" data-act="new-order">+ New order</button></div>
   <div class="bar"><input id="iv-q" type="search" placeholder="Search order no, name or phone" class="grow"><select id="iv-per"></select><select id="iv-st"><option value="">Paid and unpaid</option><option value="due">Unpaid</option><option value="paid">Paid</option></select></div>
   <div class="card scroll"><table class="stack"><thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Phone</th><th class="n">Total</th><th class="n">Balance</th><th></th></tr></thead><tbody id="iv-body"></tbody></table></div>
 </section>
@@ -680,6 +680,19 @@ section[data-v]{scroll-margin-top:88px}
 <section data-v="staff">
   <div class="bar"><div class="grow"><h2>Logins and staff</h2><p class="sub">Create a username and password for each CSR. Only you can add, change or remove logins.</p></div><button class="btn p" data-act="new-login">+ New login</button><a class="btn" href="api.php?a=backup" download>Download backup</a><label class="btn" style="cursor:pointer">Restore backup<input type="file" id="wk-restore" accept=".json,application/json" hidden></label></div>
   <div class="card scroll"><table class="stack"><thead><tr><th>Name</th><th>Username</th><th>Access</th><th>Status</th><th>Last sign-in</th><th class="n">Orders entered</th></tr></thead><tbody id="s-body"></tbody></table></div>
+  <div class="card" id="wa-card">
+    <h3>WhatsApp Cloud API</h3>
+    <p class="note" id="wa-st">Checking WhatsApp setup…</p>
+    <div class="grid">
+      <label>Phone number ID<input id="wa-pid" inputmode="numeric" autocomplete="off" placeholder="From Meta WhatsApp Cloud API"></label>
+      <label>Access token<input id="wa-tok" type="password" autocomplete="off" placeholder="Leave empty to keep the saved token"></label>
+      <label>Invoice template name<input id="wa-tpl" autocomplete="off" placeholder="Optional, e.g. workonic_invoice"></label>
+      <label>Template language<input id="wa-lang" autocomplete="off" value="en" placeholder="en"></label>
+    </div>
+    <label class="chk" style="margin-top:10px"><input type="checkbox" id="wa-vars" checked> Template body uses 4 values: customer name, invoice no, order no, total</label>
+    <p class="note">The token stays on the server and is never shown again. For invoices sent at any time, create an approved Meta template with a <b>document header</b>. If the body has variables, use this order: {{1}} customer name, {{2}} invoice no, {{3}} order no, {{4}} total. Without a template, WhatsApp only accepts the PDF if that customer messaged the business number in the last 24 hours.</p>
+    <button type="button" class="btn p" id="wa-save">Save WhatsApp settings</button>
+  </div>
   <div class="card"><h3>How access works</h3><p class="note">Super admin, CSR and rider logins all see the same orders, invoices and customers. Super admin logins also see vendor rates, vendor invoices, profit, expenses, the activity log and this page. Vendor invoices start from the saved vendor rates for Khalid sb. Only super admin can change those prices and send the vendor invoice to the vendor. Vendor bills stay unpaid for the 15-day cycle and are marked paid on the 1st date. CSR logins use our customer prices, book orders, add DC charges, make and send receipts and invoices, assign riders, see the riders page, and keep a separate feedback-call list for every customer, but not vendor rates, vendor invoices, expenses or profit. Rider logins use our customer prices, see every order, invoice and customer, add DC charges, and make and send receipts and invoices. Riders do not send vendor prices. The Jobs page still highlights the pickups and deliveries assigned to that rider. The server checks every request, so CSR and rider logins cannot open expenses, bank, finance or vendor data even by changing the page. Super admin sees these billing actions in the activity log.</p></div>
 </section>
 </main>
@@ -704,7 +717,7 @@ section[data-v]{scroll-margin-top:88px}
 <script>/* Workonic self-hosted connector: replaces the claude.ai storage with this server's api.php */
 (()=>{const API='api.php';
 const req=async(a,body,q='')=>{let r;try{r=await fetch(API+'?a='+a+q,{method:body?'POST':'GET',headers:{'X-Workonic':'1','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,credentials:'same-origin',cache:'no-store'})}catch(x){const e=new Error('offline');e.code='unavailable';throw e}
-  let j={};try{j=await r.json()}catch{}if(!r.ok){const e=new Error(j.error||'error');e.code=j.error||('http-'+r.status);e.status=r.status;e.wait=j.wait;if(r.status===401&&a!=='login'&&a!=='setup'&&window.WK_signedOut)window.WK_signedOut();throw e}return j};
+  let j={};try{j=await r.json()}catch{}if(!r.ok){const e=new Error(j.message||j.error||'error');e.code=j.error||('http-'+r.status);e.status=r.status;e.wait=j.wait;e.detail=j.message||'';if(r.status===401&&a!=='login'&&a!=='setup'&&window.WK_signedOut)window.WK_signedOut();throw e}return j};
 const store={},subs=new Set(),synced=new Set();let rev=0,timer=0,busy=false,again=false,stopped=true;
 const clone=d=>JSON.parse(JSON.stringify(d));
 const colSnap=(c,fc)=>{const m=store[c]||new Map();const docs=[...m].map(([id,d])=>({id,exists:true,data:()=>d}));return{docs,size:docs.length,empty:!docs.length,metadata:{fromCache:fc},forEach:f=>docs.forEach(f)}};
@@ -955,7 +968,7 @@ function rInvoices(){const q=$('#iv-q').value.trim().toLowerCase(),st=$('#iv-st'
   let os=D.orders.filter(o=>!o.cancel&&inR(o.date||'',r));if(st==='due')os=os.filter(o=>o.dueN>0);if(st==='paid')os=os.filter(o=>o.dueN===0);
   if(q){const qd=digits(q);os=os.filter(o=>('w-'+o.no+' inv-'+o.no+' '+cName(o)).toLowerCase().includes(q)||(qd&&digits(cPhone(o)).includes(qd)))}
   os.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||num(b.no)-num(a.no));
-  $('#iv-body').innerHTML=os.length?os.slice(0,500).map(o=>`<tr><td><b>INV-${esc(o.no)}</b><br><span class="note">Order W-${esc(o.no)}</span></td><td>${esc(nice(o.date))}</td><td>${esc(cName(o))}</td><td>${esc(cPhone(o))}</td><td class="n">${esc(rs(o.total))}</td><td class="n">${o.dueN?`<span class="tag r">${esc(rs(o.dueN))}</span>`:'<span class="tag k">Paid</span>'}</td><td><button type="button" class="btn sm g" data-inv="${esc(o.id)}">Open invoice</button></td></tr>`).join(''):emptyRow(7,S.o.size?'No orders match. Try "All time" in the period box.':'No orders yet. Book an order and its invoice appears here.');}
+  $('#iv-body').innerHTML=os.length?os.slice(0,500).map(o=>`<tr><td><b>INV-${esc(o.no)}</b><br><span class="note">Order W-${esc(o.no)}</span></td><td>${esc(nice(o.date))}</td><td>${esc(cName(o))}</td><td>${esc(cPhone(o))}</td><td class="n">${esc(rs(o.total))}</td><td class="n">${o.dueN?`<span class="tag r">${esc(rs(o.dueN))}</span>`:'<span class="tag k">Paid</span>'}</td><td><button type="button" class="btn sm g" data-inv="${esc(o.id)}">Open invoice</button> <button type="button" class="btn sm wa" data-wasend="${esc(o.id)}">Send</button></td></tr>`).join(''):emptyRow(7,S.o.size?'No orders match. Try "All time" in the period box.':'No orders yet. Book an order and its invoice appears here.');}
 function rClaims(){const q=$('#k-q').value.trim().toLowerCase(),st=$('#k-st').value;
   let ks=[...S.k.entries()].map(([id,k])=>({id,...k}));const all=ks;
   if(st)ks=ks.filter(k=>(k.status||'Open')===st);
@@ -1195,11 +1208,12 @@ function invoiceDlg(id){const o={...(S.o.get(id)||{})};if(!o.no)return;const c=D
   open('Invoice for W-'+o.no,`<div class="iv-st" id="iv-stat"></div>
     <div class="grid" style="margin-bottom:12px"><label>Delivery charges, DC (Rs)<input id="iv-dc" type="number" min="0" inputmode="numeric" value="${esc(num(o.dc))}"></label></div>
     <div class="wabox">
+    <button type="button" class="btn p" id="iv-send">${WA_IC} Send invoice to customer</button>
     <button type="button" class="btn g" id="iv-dl">Download image</button>
-    <button type="button" class="btn p" id="iv-pdf">Download PDF</button>
+    <button type="button" class="btn" id="iv-pdf">Download PDF</button>
     <button type="button" class="btn" id="iv-cp">Copy image</button>
-    <a class="btn wa" id="iv-wa" data-oid="${esc(id)}" data-bill="Sent invoice on WhatsApp" target="_blank" rel="noopener">${WA_IC} Open customer's WhatsApp</a>
-    <span class="note" style="flex-basis:100%">To send: download or copy the invoice, open the customer's WhatsApp, then attach it. <b>Send the PDF</b> so the QR code, Play Store badge, helpline, email and city links open when clicked. In a picture, customers can scan the QR with their camera.</span></div>
+    <a class="btn wa" id="iv-wa" data-oid="${esc(id)}" data-bill="Opened customer WhatsApp" target="_blank" rel="noopener">${WA_IC} Open customer's WhatsApp</a>
+    <span class="note" style="flex-basis:100%" id="iv-wa-note">Send invoice to customer uploads the PDF through WhatsApp Cloud API. The PDF keeps the QR code, Play Store badge, helpline, email and city links clickable.</span></div>
     <details style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:700;color:var(--g2);min-height:32px">Change invoice details</summary>
     <div class="grid" style="margin-top:10px">
       <label>Invoice no.<input id="iv-no" value="${esc(f.no)}"></label><label>Invoice date<input id="iv-dt" value="${esc(f.date)}"></label>
@@ -1230,7 +1244,26 @@ function invoiceDlg(id){const o={...(S.o.get(id)||{})};if(!o.no)return;const c=D
     if(!dl){toast('Saving files is not available here. Open the dashboard on claude.ai to download the PDF.');return}
     try{await dl.save({filename:'Workonic-invoice-'+f.no.replace(/[^\w-]+/g,'')+'.pdf',data:blob});noteAct(id,'Downloaded invoice PDF');toast('PDF saved. Attach it in WhatsApp as a document: the QR code opens the app.')}catch(err){toast(err&&err.code==='declined'?'Download cancelled.':'Could not save ('+(err&&err.code||'error')+').')}});
   $('#iv-cp').addEventListener('click',async()=>{try{const blob=await new Promise(r=>cv.toBlob(r,'image/png'));await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);noteAct(id,'Copied invoice');toast('Invoice copied. Paste it into the WhatsApp chat.')}catch{toast('Copying images is blocked here: use Download instead.')}});
+  $('#iv-send').addEventListener('click',async()=>{const b=$('#iv-send');if(b)b.disabled=true;try{await sendInvoiceWa(id,f,o,cv,msg())}finally{if(b)b.disabled=false}});
   (document.fonts&&document.fonts.load?Promise.all([document.fonts.load('800 32px "Plus Jakarta Sans"'),document.fonts.load('500 16px "Plus Jakarta Sans"')]).catch(()=>{}):Promise.resolve()).then(()=>LOGO_IMG.decode?LOGO_IMG.decode().catch(()=>{}):0).then(draw);}
+async function blobB64(blob){const buf=await blob.arrayBuffer();let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode(...u.subarray(i,i+0x8000));return btoa(s)}
+async function loadWa(){try{S.wa=await WK.req('wa-status')}catch{S.wa={ready:false}}}
+function waErr(x){if(x&&x.detail)return x.detail;if(x&&x.code==='wa-not-configured')return 'WhatsApp Cloud API is not set up yet. Super admin can add it on Logins and staff.';if(x&&x.code==='wa-window')return 'WhatsApp needs an approved invoice template, or the customer must have messaged this business number in the last 24 hours.';if(x&&x.code==='wa-token')return 'The WhatsApp access token was rejected. Super admin should paste a new token.';if(x&&x.code==='wa-phone')return 'This customer does not have a valid WhatsApp number.';if(x&&x.code==='wa-offline')return 'Could not reach WhatsApp. Check the server internet and try again.';return 'Could not send the invoice on WhatsApp'+(x&&x.code?' ('+x.code+')':'')+'.'}
+async function sendInvoiceWa(id,f,o,cv,caption){if(!cv){toast('The invoice is still drawing. Try again in a moment.');return}
+  if(!S.wa)await loadWa();
+  if(!S.wa||!S.wa.ready){toast(S.owner?'Add the WhatsApp Cloud API phone number ID and token on Logins and staff, then send.':'WhatsApp Cloud API is not set up yet. Ask super admin to add it.');return}
+  if(!waNum(f.cphone)){toast('This customer does not have a valid WhatsApp number.');return}
+  toast('Sending invoice '+f.no+' on WhatsApp…');
+  try{const pdf=await blobB64(invPdf(cv));const r=await WK.req('wa-send',{to:f.cphone,filename:'Workonic-invoice-'+String(f.no).replace(/[^\w-]+/g,'')+'.pdf',pdf,caption,name:f.name,invoiceNo:f.no,orderNo:'W-'+o.no,total:rs(orderCalc(o).total)});
+    noteAct(id,'Sent invoice on WhatsApp');toast('Invoice '+f.no+' sent to '+(f.name||'the customer')+' on WhatsApp.')}
+  catch(x){toast(waErr(x))}}
+async function sendInvoiceDirect(id){const o={...(S.o.get(id)||{})};if(!o.no)return;const c=D.cust.get(o.customerId)||{};const biz=bizGet();
+  const f={no:'INV-'+o.no,date:nice(iso(new Date())),name:o.name||c.name||'',cphone:o.phone||c.phone||'',address:c.address||'',area:c.area||'',pay:o.pay&&o.pay!=='Not paid yet'?o.pay:'',phone:biz.phone||HELPLINE,note:''};
+  await (document.fonts&&document.fonts.load?Promise.all([document.fonts.load('800 32px "Plus Jakarta Sans"'),document.fonts.load('500 16px "Plus Jakarta Sans"')]).catch(()=>{}):Promise.resolve());
+  if(LOGO_IMG.decode)await LOGO_IMG.decode().catch(()=>{});
+  if(!QR_IMG.complete)await new Promise(r=>{QR_IMG.onload=QR_IMG.onerror=r});
+  const cv=drawInvoice(f,o);const caption=`Assalam o Alaikum ${f.name}, here is your Workonic Services invoice ${f.no} for order W-${o.no}. Total ${rs(orderCalc(o).total)}, balance due ${rs(Math.max(0,orderCalc(o).total-num(o.paid)))}. Thank you! Helpline: ${HELPLINE}. Get our app: ${PLAY_URL}`;
+  await sendInvoiceWa(id,f,o,cv,caption)}
 /* ---------- vendor rates and profit (super admin only) ---------- */
 const VKEY=n=>String(n||'').trim().toLowerCase();
 function vRate(name){const it=S.vmap.get(VKEY(name));return it&&it.rate!=null&&it.rate!==''?num(it.rate):null}
@@ -1978,6 +2011,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
   const fbo=e.target.closest('[data-fb-open]');if(fbo){e.preventDefault();markFeedback(fbo.dataset.fbOpen,false);return}
   const fbb=e.target.closest('[data-fb]');if(fbb&&!e.target.closest('a,button[data-fb-done],button[data-fb-open]')){feedbackDlg(fbb.dataset.fb);return}
   const wa=e.target.closest('a.wa');if(wa){const oid=wa.dataset.oid||(wa.closest('[data-o]')||{}).dataset.o||(wa.closest('[data-id]')||{}).dataset.id;if(oid)noteAct(oid,wa.dataset.bill||'Sent receipt on WhatsApp');return}
+  const was=e.target.closest('[data-wasend]');if(was){e.preventDefault();sendInvoiceDirect(was.dataset.wasend);return}
   const ivb=e.target.closest('[data-inv]');if(ivb){invoiceDlg(ivb.dataset.inv);return}
   const vib=e.target.closest('[data-vinv]');if(vib){e.preventDefault();e.stopPropagation();vendorInvoiceDlg(vib.dataset.vinv);return}
   const vpb=e.target.closest('[data-vpay]');if(vpb){e.preventDefault();e.stopPropagation();markVendorPay(vpb.dataset.vpay,vpb.dataset.vst);return}
@@ -1997,6 +2031,7 @@ $('#dl-items').innerHTML=PRICES.map(p=>`<option value="${esc(p[1])}">Rs ${p[2]}<
 for(const s of['#bk-per','#bk-from','#bk-to','#bk-q','#bk-f','#au-per','#au-cf','#au-of','#fn-per','#pf-per','#iv-q','#iv-per','#iv-st','#vi-q','#vi-cyc','#vi-per','#vi-st','#rd-per','#ac-per','#ac-who','#rp-q','#rp-f','#r-per','#o-q','#o-st','#o-per','#o-pay','#c-q','#c-f','#fb-q','#fb-f','#k-q','#k-st','#e-per','#e-cat','#e-q'])$(s).addEventListener('input',render);
 $('#p-q').addEventListener('input',rPrices);$('#rd-per').value='today';$('#iv-per').value='all';$('#vi-per').value='all';$('#ac-per').value='week';
 $('#r-copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastCSV);toast('Copied. Paste it into Excel or Google Sheets.')}catch{toast('Copy was blocked by the browser.')}});
+if($('#wa-save'))$('#wa-save').addEventListener('click',saveWaForm);
 const THEME_KEY='wk-theme';
 function applyTheme(t){document.documentElement.dataset.theme=t==='dark'?'dark':'light';try{localStorage.setItem(THEME_KEY,document.documentElement.dataset.theme)}catch{}const b=$('#tb-theme');if(b)b.textContent=document.documentElement.dataset.theme==='dark'?'Light':'Dark'}
 function initTheme(){let t='light';try{t=localStorage.getItem(THEME_KEY)||'light'}catch{}applyTheme(t);const b=$('#tb-theme');if(b)b.addEventListener('click',()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'))}
@@ -2029,7 +2064,7 @@ $('#lform').addEventListener('submit',async e=>{e.preventDefault();const u=$('#l
   catch(x){err(x.code==='wrong'?'Wrong username or password.':x.code==='wait'?'Too many tries. Wait '+(x.wait||60)+' seconds.':x.code==='unavailable'?'Cannot reach the server. Check your internet.':'Could not sign in ('+x.code+').')}
   finally{$('#l-b').disabled=false;$('#l-pw').value=''}});
 function signOut(msg,server=true){if(server)WK.req('logout',{}).catch(()=>{});WK.reset();loginsReady=false;S.L=new Map();S.role='';ses.set(null);S.login=null;S.lid='';S.owner=false;for(const u of unsubs)try{u()}catch{}unsubs=[];
-  for(const k of['c','o','k','f','e','si'])S[k]=new Map();S.vInv=new Map();S.vContact=null;document.body.classList.remove('owner','rider');mode='login';showLogin(msg);}
+  for(const k of['c','o','k','f','e','si'])S[k]=new Map();S.vInv=new Map();S.vContact=null;S.wa=null;waFormReady=false;document.body.classList.remove('owner','rider');mode='login';showLogin(msg);}
 $('#logout').addEventListener('click',()=>signOut());
 $('#rb-out').addEventListener('click',()=>signOut());
 document.addEventListener('change',async e=>{if(e.target.id!=='wk-restore')return;const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -2042,7 +2077,7 @@ function enter(L){S.login=L;S.lid=L.id;S.owner=S.claudeOwner&&L.role==='owner';S
   $('#who-n').textContent=L.name||L.id;$('#who-av').textContent=(L.name||L.id||'?').trim().charAt(0).toUpperCase();
   $('#role').textContent=S.owner?'Super admin · full access':L.role==='owner'?'Owner login, but this claude.ai account is not the owner’s: CSR access':S.role==='rider'?'Rider':'CSR';
   S.db.collection('signins').doc(L.id).set({t:Date.now()}).catch(()=>{});
-  subscribe();go();}
+  loadWa();subscribe();go();}
 function checkSession(){if(!loginsReady||!S.login)return;
   if(S.login){const L=S.L.get(S.login.id);if(!L||L.active===false||L.hash!==S.login.hash)return signOut('Your login was changed. Sign in again.');S.login={id:S.login.id,...L};if(view==='staff')render();return}
   if(!S.L.size){mode='login';return showLogin('No logins yet. Sign in with the owner username and password.')}
@@ -2050,7 +2085,23 @@ function checkSession(){if(!loginsReady||!S.login)return;
 
 function rStaff(){const rows=[...S.L.entries()].sort((a,b)=>(a[1].role===b[1].role?0:a[1].role==='owner'?-1:1)||a[0].localeCompare(b[0]));
   $('#s-body').innerHTML=rows.map(([id,L])=>{const si=S.si.get(id);const n=D.orders.filter(o=>o.by===id).length;
-    return `<tr class="click" data-l="${esc(id)}"><td><b>${esc(L.name)}</b>${id===S.lid?' <span class="tag b">You</span>':''}</td><td>${esc(id)}</td><td>${L.role==='owner'?'<span class="tag">Super admin</span>':L.role==='rider'?'<span class="tag b">Rider</span>':'<span class="tag a">CSR</span>'}</td><td>${L.active===false?'<span class="tag r">Blocked</span>':'<span class="tag k">Active</span>'}</td><td>${si?esc(new Date(si.t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})):'–'}</td><td class="n">${n}</td></tr>`}).join('')||emptyRow(6,'No logins.');}
+    return `<tr class="click" data-l="${esc(id)}"><td><b>${esc(L.name)}</b>${id===S.lid?' <span class="tag b">You</span>':''}</td><td>${esc(id)}</td><td>${L.role==='owner'?'<span class="tag">Super admin</span>':L.role==='rider'?'<span class="tag b">Rider</span>':'<span class="tag a">CSR</span>'}</td><td>${L.active===false?'<span class="tag r">Blocked</span>':'<span class="tag k">Active</span>'}</td><td>${si?esc(new Date(si.t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})):'–'}</td><td class="n">${n}</td></tr>`}).join('')||emptyRow(6,'No logins.');
+  fillWaForm();}
+let waFormReady=false;
+async function fillWaForm(){if(!S.owner)return;await loadWa();const st=$('#wa-st');if(!st)return;
+  st.textContent=S.wa&&S.wa.ready?(S.wa.templateSet?'WhatsApp Cloud API is ready. Invoices will be sent with the approved template.':'WhatsApp Cloud API is ready. Add an approved invoice template so bills can be sent outside the 24-hour chat window.'):'WhatsApp Cloud API is not set up yet. Paste the phone number ID and access token from Meta.';
+  if(waFormReady)return;
+  if($('#wa-pid'))$('#wa-pid').value=S.wa&&S.wa.phoneNumberId||'';
+  if($('#wa-tpl'))$('#wa-tpl').value=S.wa&&S.wa.template||'';
+  if($('#wa-lang'))$('#wa-lang').value=S.wa&&S.wa.language||'en';
+  if($('#wa-vars'))$('#wa-vars').checked=!(S.wa&&S.wa.bodyVars===false);
+  if($('#wa-tok'))$('#wa-tok').value='';
+  waFormReady=true;}
+async function saveWaForm(){if(!S.owner)return;const phoneNumberId=($('#wa-pid')&&$('#wa-pid').value||'').trim(),token=($('#wa-tok')&&$('#wa-tok').value||'').trim(),template=($('#wa-tpl')&&$('#wa-tpl').value||'').trim(),language=($('#wa-lang')&&$('#wa-lang').value||'en').trim()||'en',bodyVars=!!($('#wa-vars')&&$('#wa-vars').checked);
+  if(!phoneNumberId){toast('Enter the WhatsApp phone number ID.');return}
+  if(!token&&!(S.wa&&S.wa.tokenSet)){toast('Paste the WhatsApp access token.');return}
+  try{S.wa=await WK.req('wa-config',{phoneNumberId,token,template,language,bodyVars});if($('#wa-tok'))$('#wa-tok').value='';waFormReady=false;await fillWaForm();toast('WhatsApp settings saved. Staff can now send invoices to customers.')}
+  catch(x){toast(x.detail||(x.code==='wa-incomplete'?'Enter both the phone number ID and the access token.':'Could not save WhatsApp settings.'))}}
 function loginDlg(id){const L=id?S.L.get(id):null;
   open(L?'Login: '+id:'New login',`<div class="grid">
     <label>Name<input id="f-nm" required value="${esc(L?L.name:'')}"></label>

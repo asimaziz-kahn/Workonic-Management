@@ -12,3 +12,11 @@ TIMEZONE = "Asia/Karachi"
 # Local address. On a VPS, nginx sends HTTPS traffic here.
 HOST = "127.0.0.1"
 PORT = 8080
+
+# WhatsApp Cloud API (Meta). Prefer environment variables on the VPS.
+# The dashboard can also save these in data/whatsapp.json, which is not served to the web.
+WHATSAPP_TOKEN = ""
+WHATSAPP_PHONE_NUMBER_ID = ""
+WHATSAPP_TEMPLATE = ""
+WHATSAPP_TEMPLATE_LANG = "en"
+WHATSAPP_API_VERSION = "v21.0"

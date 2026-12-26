@@ -66,3 +66,15 @@ Also copy `data/workonic.sqlite` off the server now and then, or add a daily cro
 - The server checks every request: CSR and rider logins cannot read or change expenses, bank, finance, vendor rates or logins.
 - 5 wrong passwords lock that internet address out for 60 seconds.
 - Keep `data/` blocked from the web. Test: https://portal.workonicservices.com/data/workonic.sqlite must show "Forbidden" or "Not found".
+- WhatsApp Cloud API token is stored in `data/whatsapp.json` or in the `WHATSAPP_TOKEN` and `WHATSAPP_PHONE_NUMBER_ID` environment variables. Do not put the token in `index.html` or commit `data/whatsapp.json`.
+
+## WhatsApp Cloud API
+
+Super admin opens **Logins and staff** and saves:
+- Phone number ID
+- Access token
+- Optional approved invoice template name and language
+
+The template should have a document header. If it has body variables, use: customer name, invoice no, order no, total.
+
+CSR, riders and super admin can then open an invoice and use **Send invoice to customer**. The server uploads the PDF to Meta and sends it to the customer's WhatsApp number.
