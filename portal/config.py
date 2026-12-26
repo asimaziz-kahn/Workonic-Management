@@ -17,6 +17,8 @@ PORT = 8080
 # The dashboard can also save these in data/whatsapp.json, which is not served to the web.
 WHATSAPP_TOKEN = ""
 WHATSAPP_PHONE_NUMBER_ID = ""
+WHATSAPP_WABA_ID = ""
+WHATSAPP_FROM = "923111103035"
 WHATSAPP_TEMPLATE = ""
 WHATSAPP_TEMPLATE_LANG = "en"
 WHATSAPP_API_VERSION = "v21.0"

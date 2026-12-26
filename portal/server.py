@@ -19,7 +19,7 @@ from datetime import datetime
 from http.cookies import SimpleCookie
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, quote, urlparse
 from zoneinfo import ZoneInfo
 
 import config
@@ -550,6 +550,8 @@ def wa_load() -> dict:
             saved = {}
     token = os.environ.get("WHATSAPP_TOKEN") or str(saved.get("token") or getattr(config, "WHATSAPP_TOKEN", "") or "")
     phone_id = os.environ.get("WHATSAPP_PHONE_NUMBER_ID") or str(saved.get("phoneNumberId") or getattr(config, "WHATSAPP_PHONE_NUMBER_ID", "") or "")
+    waba_id = os.environ.get("WHATSAPP_WABA_ID") or str(saved.get("wabaId") or getattr(config, "WHATSAPP_WABA_ID", "") or "")
+    from_number = os.environ.get("WHATSAPP_FROM") or str(saved.get("fromNumber") or getattr(config, "WHATSAPP_FROM", "") or "923111103035")
     template = os.environ.get("WHATSAPP_TEMPLATE") or str(saved.get("template") or getattr(config, "WHATSAPP_TEMPLATE", "") or "")
     language = os.environ.get("WHATSAPP_TEMPLATE_LANG") or str(saved.get("language") or getattr(config, "WHATSAPP_TEMPLATE_LANG", "") or "en")
     version = os.environ.get("WHATSAPP_API_VERSION") or str(saved.get("version") or getattr(config, "WHATSAPP_API_VERSION", "") or "v21.0")
@@ -559,6 +561,9 @@ def wa_load() -> dict:
     return {
         "token": token.strip(),
         "phoneNumberId": phone_id.strip(),
+        "wabaId": waba_id.strip(),
+        "fromNumber": wa_digits(from_number) or "923111103035",
+        "displayNumber": str(saved.get("displayNumber") or "").strip(),
         "template": template.strip(),
         "language": (language or "en").strip() or "en",
         "version": (version or "v21.0").strip() or "v21.0",
@@ -568,10 +573,18 @@ def wa_load() -> dict:
 
 def wa_public(cfg: dict, owner: bool) -> dict:
     ready = bool(cfg.get("token") and cfg.get("phoneNumberId"))
-    out = {"ready": ready, "tokenSet": bool(cfg.get("token")), "templateSet": bool(cfg.get("template"))}
+    out = {
+        "ready": ready,
+        "tokenSet": bool(cfg.get("token")),
+        "templateSet": bool(cfg.get("template")),
+        "fromNumber": cfg.get("fromNumber") or "923111103035",
+        "fromDisplay": "+923 111 10 3035",
+    }
     if owner:
         out.update({
             "phoneNumberId": cfg.get("phoneNumberId") or "",
+            "wabaId": cfg.get("wabaId") or "",
+            "displayNumber": cfg.get("displayNumber") or "",
             "template": cfg.get("template") or "",
             "language": cfg.get("language") or "en",
             "bodyVars": bool(cfg.get("bodyVars", True)),
@@ -589,18 +602,32 @@ def wa_save(body: dict) -> dict:
         except (OSError, json.JSONDecodeError):
             current = {}
     token = str(body.get("token") or "").strip()
-    phone_id = re.sub(r"\D", "", str(body.get("phoneNumberId") or ""))
+    phone_id = str(body.get("phoneNumberId") or "").strip()
+    waba_id = re.sub(r"\D", "", str(body.get("wabaId") or current.get("wabaId") or ""))
     template = str(body.get("template") or "").strip()
     language = str(body.get("language") or "en").strip() or "en"
+    from_number = wa_digits(str(getattr(config, "WHATSAPP_FROM", "") or "923111103035")) or "923111103035"
     if token:
         current["token"] = token
-    if phone_id:
-        current["phoneNumberId"] = phone_id
+    if not current.get("token"):
+        raise ApiError("wa-incomplete", 400, {"message": "Paste the WhatsApp Cloud API access token."})
+    resolved = wa_resolve(current["token"], str(current.get("version") or getattr(config, "WHATSAPP_API_VERSION", "") or "v21.0"), phone_id, waba_id, from_number)
+    current["phoneNumberId"] = resolved["phoneNumberId"]
+    current["displayNumber"] = resolved.get("displayNumber") or "+923 111 10 3035"
+    current["wabaId"] = resolved.get("wabaId") or waba_id
+    current["fromNumber"] = from_number
+    if not template:
+        auto_name, auto_lang, auto_vars = wa_find_template(current["token"], current.get("wabaId") or "", str(current.get("version") or "v21.0"))
+        if auto_name:
+            template = auto_name
+            language = auto_lang or language
+            current["bodyVars"] = auto_vars
+        else:
+            current["bodyVars"] = bool(body.get("bodyVars", True))
+    else:
+        current["bodyVars"] = bool(body.get("bodyVars", True))
     current["template"] = template
     current["language"] = language
-    current["bodyVars"] = bool(body.get("bodyVars", True))
-    if not current.get("token") or not current.get("phoneNumberId"):
-        raise ApiError("wa-incomplete", 400)
     WA_FILE.parent.mkdir(parents=True, exist_ok=True)
     WA_FILE.write_text(json.dumps(current, ensure_ascii=False, indent=2), encoding="utf-8")
     try:
@@ -654,6 +681,115 @@ def graph_call(method: str, url: str, token: str, data: bytes | None = None, con
         raise ApiError("wa-offline", 502, {"message": "Could not reach WhatsApp. Check the server internet and try again."})
 
 
+def graph_get(token: str, path: str, version: str = "v21.0") -> tuple[int, dict]:
+    url = path if path.startswith("https://") else f"https://graph.facebook.com/{version}/{path.lstrip('/')}"
+    return graph_call("GET", url, token)
+
+
+def wa_same_number(value: str, wanted: str) -> bool:
+    left = wa_digits(value) or re.sub(r"\D", "", value or "")
+    right = wa_digits(wanted) or re.sub(r"\D", "", wanted or "")
+    return bool(left and right and (left == right or left.endswith(right) or right.endswith(left)))
+
+
+def wa_waba_ids(token: str, version: str, extra: str = "") -> list[str]:
+    found: list[str] = []
+    if extra:
+        found.append(re.sub(r"\D", "", extra))
+    status, payload = graph_get(token, "debug_token?input_token=" + quote(token), version)
+    data = payload.get("data") if isinstance(payload.get("data"), dict) else {}
+    for scope in data.get("granular_scopes") or []:
+        if not isinstance(scope, dict):
+            continue
+        if scope.get("scope") in ("whatsapp_business_management", "whatsapp_business_messaging"):
+            for item in scope.get("target_ids") or []:
+                found.append(str(item))
+    status, me = graph_get(token, "me?fields=id,businesses{id,owned_whatsapp_business_accounts{id},client_whatsapp_business_accounts{id}}", version)
+    businesses = ((me.get("businesses") or {}).get("data") if isinstance(me.get("businesses"), dict) else None) or []
+    for biz in businesses:
+        if not isinstance(biz, dict):
+            continue
+        for key in ("owned_whatsapp_business_accounts", "client_whatsapp_business_accounts"):
+            block = biz.get(key) if isinstance(biz.get(key), dict) else {}
+            for item in block.get("data") or []:
+                if isinstance(item, dict) and item.get("id"):
+                    found.append(str(item["id"]))
+    out = []
+    for item in found:
+        if item and item not in out:
+            out.append(item)
+    return out
+
+
+def wa_list_numbers(token: str, waba_id: str, version: str) -> list[dict]:
+    status, payload = graph_get(token, f"{waba_id}/phone_numbers?fields=id,display_phone_number,verified_name,code_verification_status", version)
+    rows = payload.get("data") if isinstance(payload.get("data"), list) else []
+    return [row for row in rows if isinstance(row, dict)]
+
+
+def wa_find_template(token: str, waba_id: str, version: str) -> tuple[str, str, bool]:
+    if not waba_id:
+        return "", "", True
+    status, payload = graph_get(token, f"{waba_id}/message_templates?fields=name,status,language,components&limit=100", version)
+    rows = payload.get("data") if isinstance(payload.get("data"), list) else []
+    chosen = None
+    for row in rows:
+        if not isinstance(row, dict) or str(row.get("status") or "").upper() != "APPROVED":
+            continue
+        comps = row.get("components") if isinstance(row.get("components"), list) else []
+        header = next((c for c in comps if isinstance(c, dict) and str(c.get("type") or "").upper() == "HEADER"), None)
+        if not header or str(header.get("format") or "").upper() != "DOCUMENT":
+            continue
+        name = str(row.get("name") or "")
+        if "invoice" in name.lower() or chosen is None:
+            chosen = row
+            if "invoice" in name.lower():
+                break
+    if not chosen:
+        return "", "", True
+    body = next((c for c in (chosen.get("components") or []) if isinstance(c, dict) and str(c.get("type") or "").upper() == "BODY"), None)
+    text = str((body or {}).get("text") or "")
+    body_vars = "{{" in text
+    language = str(chosen.get("language") or "en")
+    return str(chosen.get("name") or ""), language, body_vars
+
+
+def wa_resolve(token: str, version: str, phone_id: str, waba_id: str, from_number: str) -> dict:
+    status, me = graph_get(token, "me?fields=id", version)
+    if status >= 400:
+        code, message = graph_error(me)
+        raise ApiError(code if code != "wa-send" else "wa-token", 400, {"message": message if code != "wa-send" else "The WhatsApp access token was rejected. Super admin should paste a new token."})
+    wanted = wa_digits(from_number) or "923111103035"
+    phone_id = (phone_id or "").strip()
+    display_guess = wa_digits(phone_id)
+    if display_guess and wa_same_number(display_guess, wanted):
+        phone_id = ""
+    if phone_id and not phone_id.isdigit():
+        phone_id = re.sub(r"\D", "", phone_id)
+    if phone_id:
+        status, payload = graph_get(token, f"{phone_id}?fields=id,display_phone_number,verified_name", version)
+        if status < 400 and payload.get("id"):
+            display = str(payload.get("display_phone_number") or "")
+            if display and not wa_same_number(display, wanted):
+                raise ApiError("wa-from", 400, {"message": f"That Phone Number ID is {display}, not +923 111 10 3035. Invoices must send from +923 111 10 3035."})
+            return {"phoneNumberId": str(payload.get("id")), "displayNumber": display or "+923 111 10 3035", "wabaId": waba_id}
+        code, message = graph_error(payload)
+        if code == "wa-token":
+            raise ApiError(code, 400, {"message": message})
+    numbers: list[tuple[str, dict]] = []
+    for account in wa_waba_ids(token, version, waba_id):
+        for row in wa_list_numbers(token, account, version):
+            numbers.append((account, row))
+    for account, row in numbers:
+        display = str(row.get("display_phone_number") or "")
+        if wa_same_number(display, wanted) and row.get("id"):
+            return {"phoneNumberId": str(row["id"]), "displayNumber": display, "wabaId": account}
+    if numbers:
+        shown = ", ".join(str(row.get("display_phone_number") or row.get("id")) for _, row in numbers[:6])
+        raise ApiError("wa-from", 400, {"message": f"This WhatsApp account does not have +923 111 10 3035. Numbers found: {shown}."})
+    raise ApiError("wa-from", 400, {"message": "Could not find WhatsApp number +923 111 10 3035 on this Meta account. Paste the access token from the Cloud API app that owns that number, and if asked also paste the WhatsApp Business Account ID."})
+
+
 def graph_error(payload: dict) -> tuple[str, str]:
     err = payload.get("error") if isinstance(payload.get("error"), dict) else {}
     code = str(err.get("code") or "")
@@ -697,8 +833,11 @@ def wa_post_message(cfg: dict, payload: dict) -> dict:
 
 
 def wa_send_invoice(cfg: dict, body: dict) -> dict:
-    if not cfg.get("token") or not cfg.get("phoneNumberId"):
-        raise ApiError("wa-not-configured", 400, {"message": "WhatsApp Cloud API is not set up yet. Super admin can add it on Logins and staff."})
+    if not cfg.get("token"):
+        raise ApiError("wa-not-configured", 400, {"message": "WhatsApp Cloud API is not set up yet. Super admin must paste the access token on Logins and staff so invoices can send from +923 111 10 3035."})
+    if not cfg.get("phoneNumberId") or not wa_same_number(cfg.get("displayNumber") or cfg.get("fromNumber") or "", cfg.get("fromNumber") or "923111103035"):
+        resolved = wa_resolve(cfg["token"], cfg.get("version") or "v21.0", cfg.get("phoneNumberId") or "", cfg.get("wabaId") or "", cfg.get("fromNumber") or "923111103035")
+        cfg = {**cfg, **resolved}
     to = wa_digits(str(body.get("to") or ""))
     if not to:
         raise ApiError("wa-phone", 400, {"message": "This customer does not have a valid WhatsApp number."})
@@ -714,6 +853,11 @@ def wa_send_invoice(cfg: dict, body: dict) -> dict:
     caption = str(body.get("caption") or "Your Workonic Services invoice is attached.")[:900]
     media_id = wa_upload_pdf(cfg, pdf, filename)
     template = cfg.get("template") or ""
+    if not template:
+        auto_name, auto_lang, auto_vars = wa_find_template(cfg["token"], cfg.get("wabaId") or "", cfg.get("version") or "v21.0")
+        if auto_name:
+            template = auto_name
+            cfg = {**cfg, "language": auto_lang or cfg.get("language") or "en", "bodyVars": auto_vars}
     if template:
         result = wa_post_message(cfg, {
             "messaging_product": "whatsapp",
@@ -747,7 +891,8 @@ def wa_send_invoice(cfg: dict, body: dict) -> dict:
             raise
     messages = result.get("messages") if isinstance(result.get("messages"), list) else []
     message_id = str((messages[0] or {}).get("id") or "") if messages else ""
-    return {"ok": True, "to": to, "id": message_id, "template": bool(template)}
+    print(f"WhatsApp invoice sent from {cfg.get('displayNumber') or '+923 111 10 3035'} to {to} id={message_id}")
+    return {"ok": True, "to": to, "from": cfg.get("displayNumber") or "+923 111 10 3035", "id": message_id, "template": bool(template)}
 
 
 def main() -> None:

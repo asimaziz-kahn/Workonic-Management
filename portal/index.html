@@ -551,7 +551,7 @@ section[data-v]{scroll-margin-top:88px}
   <div class="card"><div class="feed" id="ac-feed"></div></div>
 </section>
 <section data-v="invoices">
-  <div class="bar"><div class="grow"><h2>Invoices</h2><p class="sub">Create a bill, add delivery charges (DC), then send the invoice PDF straight to the customer's WhatsApp. CSR and riders can make and send bills. Every order gets an invoice automatically.</p></div><button class="btn p" data-act="new-order">+ New order</button></div>
+  <div class="bar"><div class="grow"><h2>Invoices</h2><p class="sub">Create a bill, add delivery charges (DC), then send the invoice PDF to the customer from WhatsApp +923 111 10 3035. CSR and riders can make and send bills. Every order gets an invoice automatically.</p></div><button class="btn p" data-act="new-order">+ New order</button></div>
   <div class="bar"><input id="iv-q" type="search" placeholder="Search order no, name or phone" class="grow"><select id="iv-per"></select><select id="iv-st"><option value="">Paid and unpaid</option><option value="due">Unpaid</option><option value="paid">Paid</option></select></div>
   <div class="card scroll"><table class="stack"><thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Phone</th><th class="n">Total</th><th class="n">Balance</th><th></th></tr></thead><tbody id="iv-body"></tbody></table></div>
 </section>
@@ -684,13 +684,15 @@ section[data-v]{scroll-margin-top:88px}
     <h3>WhatsApp Cloud API</h3>
     <p class="note" id="wa-st">Checking WhatsApp setup…</p>
     <div class="grid">
-      <label>Phone number ID<input id="wa-pid" inputmode="numeric" autocomplete="off" placeholder="From Meta WhatsApp Cloud API"></label>
-      <label>Access token<input id="wa-tok" type="password" autocomplete="off" placeholder="Leave empty to keep the saved token"></label>
+      <label>Send invoices from<input id="wa-from" value="+923 111 10 3035" readonly></label>
+      <label>Access token<input id="wa-tok" type="password" autocomplete="off" placeholder="Paste the Meta Cloud API token"></label>
+      <label>WhatsApp Business Account ID<input id="wa-waba" inputmode="numeric" autocomplete="off" placeholder="Optional if the token can find the number"></label>
+      <label>Phone number ID<input id="wa-pid" inputmode="numeric" autocomplete="off" placeholder="Optional. Leave empty to use +923 111 10 3035"></label>
       <label>Invoice template name<input id="wa-tpl" autocomplete="off" placeholder="Optional, e.g. workonic_invoice"></label>
       <label>Template language<input id="wa-lang" autocomplete="off" value="en" placeholder="en"></label>
     </div>
     <label class="chk" style="margin-top:10px"><input type="checkbox" id="wa-vars" checked> Template body uses 4 values: customer name, invoice no, order no, total</label>
-    <p class="note">The token stays on the server and is never shown again. For invoices sent at any time, create an approved Meta template with a <b>document header</b>. If the body has variables, use this order: {{1}} customer name, {{2}} invoice no, {{3}} order no, {{4}} total. Without a template, WhatsApp only accepts the PDF if that customer messaged the business number in the last 24 hours.</p>
+    <p class="note">Invoices are sent from <b>+923 111 10 3035</b>. Paste the Cloud API access token for that WhatsApp number and save. The token stays on the server and is never shown again. For invoices sent at any time, Meta needs an approved template with a <b>document header</b>. If the body has variables, use this order: {{1}} customer name, {{2}} invoice no, {{3}} order no, {{4}} total. Without a template, WhatsApp only accepts the PDF if that customer messaged +923 111 10 3035 in the last 24 hours.</p>
     <button type="button" class="btn p" id="wa-save">Save WhatsApp settings</button>
   </div>
   <div class="card"><h3>How access works</h3><p class="note">Super admin, CSR and rider logins all see the same orders, invoices and customers. Super admin logins also see vendor rates, vendor invoices, profit, expenses, the activity log and this page. Vendor invoices start from the saved vendor rates for Khalid sb. Only super admin can change those prices and send the vendor invoice to the vendor. Vendor bills stay unpaid for the 15-day cycle and are marked paid on the 1st date. CSR logins use our customer prices, book orders, add DC charges, make and send receipts and invoices, assign riders, see the riders page, and keep a separate feedback-call list for every customer, but not vendor rates, vendor invoices, expenses or profit. Rider logins use our customer prices, see every order, invoice and customer, add DC charges, and make and send receipts and invoices. Riders do not send vendor prices. The Jobs page still highlights the pickups and deliveries assigned to that rider. The server checks every request, so CSR and rider logins cannot open expenses, bank, finance or vendor data even by changing the page. Super admin sees these billing actions in the activity log.</p></div>
@@ -1208,12 +1210,12 @@ function invoiceDlg(id){const o={...(S.o.get(id)||{})};if(!o.no)return;const c=D
   open('Invoice for W-'+o.no,`<div class="iv-st" id="iv-stat"></div>
     <div class="grid" style="margin-bottom:12px"><label>Delivery charges, DC (Rs)<input id="iv-dc" type="number" min="0" inputmode="numeric" value="${esc(num(o.dc))}"></label></div>
     <div class="wabox">
-    <button type="button" class="btn p" id="iv-send">${WA_IC} Send invoice to customer</button>
+    <button type="button" class="btn p" id="iv-send">${WA_IC} Send invoice from +923 111 10 3035</button>
     <button type="button" class="btn g" id="iv-dl">Download image</button>
     <button type="button" class="btn" id="iv-pdf">Download PDF</button>
     <button type="button" class="btn" id="iv-cp">Copy image</button>
     <a class="btn wa" id="iv-wa" data-oid="${esc(id)}" data-bill="Opened customer WhatsApp" target="_blank" rel="noopener">${WA_IC} Open customer's WhatsApp</a>
-    <span class="note" style="flex-basis:100%" id="iv-wa-note">Send invoice to customer uploads the PDF through WhatsApp Cloud API. The PDF keeps the QR code, Play Store badge, helpline, email and city links clickable.</span></div>
+    <span class="note" style="flex-basis:100%" id="iv-wa-note">Send invoice uploads the PDF through WhatsApp Cloud API from +923 111 10 3035. The PDF keeps the QR code, Play Store badge, helpline, email and city links clickable.</span></div>
     <details style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:700;color:var(--g2);min-height:32px">Change invoice details</summary>
     <div class="grid" style="margin-top:10px">
       <label>Invoice no.<input id="iv-no" value="${esc(f.no)}"></label><label>Invoice date<input id="iv-dt" value="${esc(f.date)}"></label>
@@ -1251,11 +1253,11 @@ async function loadWa(){try{S.wa=await WK.req('wa-status')}catch{S.wa={ready:fal
 function waErr(x){if(x&&x.detail)return x.detail;if(x&&x.code==='wa-not-configured')return 'WhatsApp Cloud API is not set up yet. Super admin can add it on Logins and staff.';if(x&&x.code==='wa-window')return 'WhatsApp needs an approved invoice template, or the customer must have messaged this business number in the last 24 hours.';if(x&&x.code==='wa-token')return 'The WhatsApp access token was rejected. Super admin should paste a new token.';if(x&&x.code==='wa-phone')return 'This customer does not have a valid WhatsApp number.';if(x&&x.code==='wa-offline')return 'Could not reach WhatsApp. Check the server internet and try again.';return 'Could not send the invoice on WhatsApp'+(x&&x.code?' ('+x.code+')':'')+'.'}
 async function sendInvoiceWa(id,f,o,cv,caption){if(!cv){toast('The invoice is still drawing. Try again in a moment.');return}
   if(!S.wa)await loadWa();
-  if(!S.wa||!S.wa.ready){toast(S.owner?'Add the WhatsApp Cloud API phone number ID and token on Logins and staff, then send.':'WhatsApp Cloud API is not set up yet. Ask super admin to add it.');return}
+  if(!S.wa||!S.wa.ready){toast(S.owner?'Save the WhatsApp Cloud API token on Logins and staff so invoices can send from +923 111 10 3035.':'WhatsApp Cloud API is not set up yet. Ask super admin to add it.');return}
   if(!waNum(f.cphone)){toast('This customer does not have a valid WhatsApp number.');return}
   toast('Sending invoice '+f.no+' on WhatsApp…');
   try{const pdf=await blobB64(invPdf(cv));const r=await WK.req('wa-send',{to:f.cphone,filename:'Workonic-invoice-'+String(f.no).replace(/[^\w-]+/g,'')+'.pdf',pdf,caption,name:f.name,invoiceNo:f.no,orderNo:'W-'+o.no,total:rs(orderCalc(o).total)});
-    noteAct(id,'Sent invoice on WhatsApp');toast('Invoice '+f.no+' sent to '+(f.name||'the customer')+' on WhatsApp.')}
+    noteAct(id,'Sent invoice on WhatsApp from +923 111 10 3035');toast('Invoice '+f.no+' sent from +923 111 10 3035 to '+(f.name||'the customer')+'.')}
   catch(x){toast(waErr(x))}}
 async function sendInvoiceDirect(id){const o={...(S.o.get(id)||{})};if(!o.no)return;const c=D.cust.get(o.customerId)||{};const biz=bizGet();
   const f={no:'INV-'+o.no,date:nice(iso(new Date())),name:o.name||c.name||'',cphone:o.phone||c.phone||'',address:c.address||'',area:c.area||'',pay:o.pay&&o.pay!=='Not paid yet'?o.pay:'',phone:biz.phone||HELPLINE,note:''};
@@ -2089,19 +2091,20 @@ function rStaff(){const rows=[...S.L.entries()].sort((a,b)=>(a[1].role===b[1].ro
   fillWaForm();}
 let waFormReady=false;
 async function fillWaForm(){if(!S.owner)return;await loadWa();const st=$('#wa-st');if(!st)return;
-  st.textContent=S.wa&&S.wa.ready?(S.wa.templateSet?'WhatsApp Cloud API is ready. Invoices will be sent with the approved template.':'WhatsApp Cloud API is ready. Add an approved invoice template so bills can be sent outside the 24-hour chat window.'):'WhatsApp Cloud API is not set up yet. Paste the phone number ID and access token from Meta.';
+  st.textContent=S.wa&&S.wa.ready?(S.wa.templateSet?'WhatsApp is ready. Invoices send from +923 111 10 3035 with the approved template.':'WhatsApp is ready to send from +923 111 10 3035. Add an approved invoice template so bills can be sent outside the 24-hour chat window.'):'WhatsApp is not set up yet. Paste the Cloud API access token for +923 111 10 3035.';
   if(waFormReady)return;
+  if($('#wa-from'))$('#wa-from').value='+923 111 10 3035';
   if($('#wa-pid'))$('#wa-pid').value=S.wa&&S.wa.phoneNumberId||'';
+  if($('#wa-waba'))$('#wa-waba').value=S.wa&&S.wa.wabaId||'';
   if($('#wa-tpl'))$('#wa-tpl').value=S.wa&&S.wa.template||'';
   if($('#wa-lang'))$('#wa-lang').value=S.wa&&S.wa.language||'en';
   if($('#wa-vars'))$('#wa-vars').checked=!(S.wa&&S.wa.bodyVars===false);
   if($('#wa-tok'))$('#wa-tok').value='';
   waFormReady=true;}
-async function saveWaForm(){if(!S.owner)return;const phoneNumberId=($('#wa-pid')&&$('#wa-pid').value||'').trim(),token=($('#wa-tok')&&$('#wa-tok').value||'').trim(),template=($('#wa-tpl')&&$('#wa-tpl').value||'').trim(),language=($('#wa-lang')&&$('#wa-lang').value||'en').trim()||'en',bodyVars=!!($('#wa-vars')&&$('#wa-vars').checked);
-  if(!phoneNumberId){toast('Enter the WhatsApp phone number ID.');return}
-  if(!token&&!(S.wa&&S.wa.tokenSet)){toast('Paste the WhatsApp access token.');return}
-  try{S.wa=await WK.req('wa-config',{phoneNumberId,token,template,language,bodyVars});if($('#wa-tok'))$('#wa-tok').value='';waFormReady=false;await fillWaForm();toast('WhatsApp settings saved. Staff can now send invoices to customers.')}
-  catch(x){toast(x.detail||(x.code==='wa-incomplete'?'Enter both the phone number ID and the access token.':'Could not save WhatsApp settings.'))}}
+async function saveWaForm(){if(!S.owner)return;const phoneNumberId=($('#wa-pid')&&$('#wa-pid').value||'').trim(),wabaId=($('#wa-waba')&&$('#wa-waba').value||'').trim(),token=($('#wa-tok')&&$('#wa-tok').value||'').trim(),template=($('#wa-tpl')&&$('#wa-tpl').value||'').trim(),language=($('#wa-lang')&&$('#wa-lang').value||'en').trim()||'en',bodyVars=!!($('#wa-vars')&&$('#wa-vars').checked);
+  if(!token&&!(S.wa&&S.wa.tokenSet)){toast('Paste the WhatsApp Cloud API access token for +923 111 10 3035.');return}
+  try{S.wa=await WK.req('wa-config',{phoneNumberId,wabaId,token,template,language,bodyVars,fromNumber:'923111103035'});if($('#wa-tok'))$('#wa-tok').value='';waFormReady=false;await fillWaForm();toast('WhatsApp settings saved. Invoices will send from +923 111 10 3035.')}
+  catch(x){toast(x.detail||(x.code==='wa-incomplete'?'Paste the WhatsApp Cloud API access token.':'Could not save WhatsApp settings.'))}}
 function loginDlg(id){const L=id?S.L.get(id):null;
   open(L?'Login: '+id:'New login',`<div class="grid">
     <label>Name<input id="f-nm" required value="${esc(L?L.name:'')}"></label>

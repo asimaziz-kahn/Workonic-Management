@@ -70,11 +70,8 @@ Also copy `data/workonic.sqlite` off the server now and then, or add a daily cro
 
 ## WhatsApp Cloud API
 
-Super admin opens **Logins and staff** and saves:
-- Phone number ID
-- Access token
-- Optional approved invoice template name and language
+Super admin opens **Logins and staff** and saves the Cloud API access token. Invoices send from **+923 111 10 3035**. The server finds that number's Phone Number ID. WhatsApp Business Account ID and Phone Number ID are optional if the token can list the number.
 
 The template should have a document header. If it has body variables, use: customer name, invoice no, order no, total.
 
-CSR, riders and super admin can then open an invoice and use **Send invoice to customer**. The server uploads the PDF to Meta and sends it to the customer's WhatsApp number.
+CSR, riders and super admin can then open an invoice and use **Send invoice from +923 111 10 3035**. The server uploads the PDF to Meta and sends it to the customer's WhatsApp number.
